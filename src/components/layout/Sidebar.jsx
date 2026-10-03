@@ -30,6 +30,14 @@ export const pinnedNav = [
   { to: '/tracking',   icon: MapPin,          label: 'Tracking'  },
 ]
 
+/* The foot of the bar, above NX: two screens reached from anywhere without
+   opening a menu — your own colours, and (admin and super admin) the
+   settings that apply to everyone. */
+export const railBottomNav = [
+  { to: '/settings/appearance', icon: Palette,  label: 'Appearance' },
+  { to: '/settings/app',        icon: Settings, label: 'App Settings', strictAdminOnly: true },
+]
+
 export const navGroups = [
   {
     key: 'orders', label: 'Orders & Delivery', icon: PackageCheck,
@@ -109,14 +117,6 @@ export const navGroups = [
       { to: '/package-labels', icon: Tags, label: 'Package Labels' },
     ],
   },
-  {
-    /* Personal, not administrative: every user may repaint their own screen,
-       so this group carries no adminOnly and stays in the left menu. */
-    key: 'prefs', label: 'Preferences', icon: Palette,
-    items: [
-      { to: '/settings/appearance', icon: Palette, label: 'Appearance' },
-    ],
-  },
 ]
 
 /* Administration and Super Admin: set-up and control work, opened now and then,
@@ -126,7 +126,6 @@ export const adminNavGroups = [
   {
     key: 'admin', label: 'Administration', icon: Settings, adminOnly: true,
     items: [
-      { to: '/settings/app',                    icon: Settings,     label: 'App Settings', strictAdminOnly: true },
       // The public page visitors meet before signing in (web only).
       { to: '/settings/front-page',             icon: Globe,        label: 'Front Page', strictAdminOnly: true },
       { to: '/settings/users',                  icon: UserCog,      label: 'User Accounts', strictAdminOnly: true },
@@ -276,6 +275,7 @@ export default function Sidebar() {
   // The administration pages are not in this menu, but searching it still
   // finds them — typing "users" should not come up empty.
   const visibleAdminGroups = filterNavGroups(adminNavGroups, roles)
+  const bottomItems = filterNavGroups([{ key: 'bottom', items: railBottomNav }], roles)[0]?.items ?? []
   const q = menuQuery.trim().toLowerCase()
   const searching = q.length > 0
   const hit = (text) => String(text || '').toLowerCase().includes(q)
@@ -283,7 +283,7 @@ export default function Sidebar() {
      matches (all of it when the group's own name matched). The three screens
      on the rail are found too, under "Main". */
   const shownGroups = !searching ? visibleGroups : [
-    { key: 'main', label: 'Main', icon: LayoutDashboard, items: pinnedNav },
+    { key: 'main', label: 'Main', icon: LayoutDashboard, items: [...pinnedNav, ...bottomItems] },
     ...visibleGroups,
     ...visibleAdminGroups,
   ].map(g => ({ ...g, items: hit(g.label) ? g.items : g.items.filter(i => hit(i.label)) }))
@@ -400,6 +400,18 @@ export default function Sidebar() {
               <span className="text-slate-400">Failed / Cancelled</span>
               <span className="text-red-400 font-semibold">{stats.failed + stats.cancelled}</span>
             </div>
+          </div>
+        )}
+
+        {/* ── Appearance and App Settings, just above NX ──────────── */}
+        {bottomItems.length > 0 && (
+          <div className="border-t border-surface-border space-y-0.5 px-2 py-2">
+            {bottomItems.map(({ to, icon, label }) => (
+              <NavItem key={to} to={to} icon={icon} label={label} collapsed={collapsed}
+                onMouseEnter={collapsed ? (e) => showTip(e, label) : undefined}
+                onMouseLeave={collapsed ? hideTip : undefined}
+              />
+            ))}
           </div>
         )}
 

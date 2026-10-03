@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { pinnedNav, navGroups, adminNavGroups, filterNavGroups } from './Sidebar'
+import { pinnedNav, navGroups, adminNavGroups, railBottomNav, filterNavGroups } from './Sidebar'
 import AdminDrawer from './AdminDrawer'
 import { isStrictAdmin } from '../../lib/roles'
 import { navItems as partnerNavItems } from './PartnerShell'
@@ -56,7 +56,7 @@ const PAGE_META = (() => {
     if (!item?.to) return
     meta[item.to] = { title: TITLE_OVERRIDES[item.to] || item.label, Icon: item.icon }
   }
-  for (const item of pinnedNav) put(item)
+  for (const item of [...pinnedNav, ...railBottomNav]) put(item)
   for (const group of [...navGroups, ...adminNavGroups]) for (const item of group.items ?? []) put(item)
   for (const item of partnerNavItems) put(item)
   return meta
