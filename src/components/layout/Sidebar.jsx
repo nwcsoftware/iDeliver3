@@ -111,12 +111,18 @@ export const navGroups = [
   },
   {
     /* Personal, not administrative: every user may repaint their own screen,
-       so this group carries no adminOnly and sits above Administration. */
+       so this group carries no adminOnly and stays in the left menu. */
     key: 'prefs', label: 'Preferences', icon: Palette,
     items: [
       { to: '/settings/appearance', icon: Palette, label: 'Appearance' },
     ],
   },
+]
+
+/* Administration and Super Admin: set-up and control work, opened now and then,
+   so they live in the panel that slides in from the right (AdminDrawer, opened
+   from the gear after the user's name) rather than among the daily pages. */
+export const adminNavGroups = [
   {
     key: 'admin', label: 'Administration', icon: Settings, adminOnly: true,
     items: [
@@ -159,6 +165,22 @@ export const navGroups = [
     ],
   },
 ]
+
+/* Only the groups this user may see, with their permitted items. One function
+   for both menus, so a role rule can never differ between them.
+
+   `adminOnly` counts a Senior Call Center user as an admin, because that rank
+   inherits admin. `strictAdminOnly` does NOT — it is the flag for the handful
+   of things the senior rank is deliberately kept out of. */
+export function filterNavGroups(groups, { isAdmin, isSuperAdmin, strictAdmin }) {
+  return groups
+    .filter(g => (!g.adminOnly || isAdmin) && (!g.superOnly || isSuperAdmin)
+              && (!g.strictAdminOnly || strictAdmin))
+    .map(g => ({ ...g, items: g.items.filter(i =>
+         (!i.superOnly || isSuperAdmin) && (!i.adminOnly || isAdmin)
+      && (!i.strictAdminOnly || strictAdmin)) }))
+    .filter(g => g.items.length > 0)
+}
 
 const GROUPS_KEY = (userId) => `ideliver:navGroups:${userId || 'anon'}`
 
@@ -249,18 +271,11 @@ export default function Sidebar() {
     return next
   })
 
-  /* Only the groups this user may see, with their permitted items.
-
-     `adminOnly` counts a Senior Call Center user as an admin, because that
-     rank inherits admin. `strictAdminOnly` does NOT — it is the flag for the
-     handful of things the senior rank is deliberately kept out of. */
-  const visibleGroups = navGroups
-    .filter(g => (!g.adminOnly || isAdmin) && (!g.superOnly || isSuperAdmin)
-              && (!g.strictAdminOnly || strictAdmin))
-    .map(g => ({ ...g, items: g.items.filter(i =>
-         (!i.superOnly || isSuperAdmin) && (!i.adminOnly || isAdmin)
-      && (!i.strictAdminOnly || strictAdmin)) }))
-    .filter(g => g.items.length > 0)
+  const roles = { isAdmin, isSuperAdmin, strictAdmin }
+  const visibleGroups = filterNavGroups(navGroups, roles)
+  // The administration pages are not in this menu, but searching it still
+  // finds them — typing "users" should not come up empty.
+  const visibleAdminGroups = filterNavGroups(adminNavGroups, roles)
   const q = menuQuery.trim().toLowerCase()
   const searching = q.length > 0
   const hit = (text) => String(text || '').toLowerCase().includes(q)
@@ -270,6 +285,7 @@ export default function Sidebar() {
   const shownGroups = !searching ? visibleGroups : [
     { key: 'main', label: 'Main', icon: LayoutDashboard, items: pinnedNav },
     ...visibleGroups,
+    ...visibleAdminGroups,
   ].map(g => ({ ...g, items: hit(g.label) ? g.items : g.items.filter(i => hit(i.label)) }))
    .filter(g => g.items.length > 0)
   const firstHit = searching ? shownGroups[0]?.items[0] : null

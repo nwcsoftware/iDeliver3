@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { pinnedNav, navGroups } from './Sidebar'
+import { pinnedNav, navGroups, adminNavGroups, filterNavGroups } from './Sidebar'
+import AdminDrawer from './AdminDrawer'
+import { isStrictAdmin } from '../../lib/roles'
 import { navItems as partnerNavItems } from './PartnerShell'
-import { Minus, Square, Copy, X, Bell, LogOut, ChevronDown, Receipt, EyeOff, MapPin, CheckSquare, MinusSquare, Check, Loader2 } from 'lucide-react'
+import { Minus, Square, Copy, X, Bell, LogOut, ChevronDown, Settings, Receipt, EyeOff, MapPin, CheckSquare, MinusSquare, Check, Loader2 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useApp } from '../../context/AppContext'
 import { supabase } from '../../lib/supabase'
@@ -55,7 +57,7 @@ const PAGE_META = (() => {
     meta[item.to] = { title: TITLE_OVERRIDES[item.to] || item.label, Icon: item.icon }
   }
   for (const item of pinnedNav) put(item)
-  for (const group of navGroups) for (const item of group.items ?? []) put(item)
+  for (const group of [...navGroups, ...adminNavGroups]) for (const item of group.items ?? []) put(item)
   for (const item of partnerNavItems) put(item)
   return meta
 })()
@@ -87,7 +89,12 @@ export default function Header() {
   const page                 = pageMetaFor(location.pathname)
   const title                = page?.title || 'iDeliver III'
   const PageIcon             = page?.Icon || null
-  const { currentUser, logout } = useAuth()
+  const { currentUser, logout, hasRole } = useAuth()
+  // The administration panel: only what this user may open, by the menu's own rules.
+  const [adminOpen, setAdminOpen] = useState(false)
+  const adminGroups = useMemo(() => filterNavGroups(adminNavGroups, {
+    isAdmin: hasRole('super_admin', 'admin'), isSuperAdmin: hasRole('super_admin'), strictAdmin: isStrictAdmin(currentUser?.role),
+  }), [currentUser?.role, hasRole])
   const { orders, refreshOrders, showSummary, toggleShowSummary, headerBackground } = useApp()
   const electron             = window.electron
   const [userMenu, setUserMenu] = useState(false)
@@ -552,6 +559,18 @@ export default function Header() {
             </>
           )}
         </div>
+
+        {/* The administration panel's switch — after the user's name, for
+            anyone with at least one page in it (Call Center has none). */}
+        {adminGroups.length > 0 && (
+          <button type="button" onClick={() => setAdminOpen(o => !o)}
+            title={adminOpen ? 'Close the administration menu' : 'Administration menu'}
+            aria-label="Administration menu" aria-expanded={adminOpen}
+            className={`btn-ghost p-2 ml-1 transition-colors ${adminOpen ? 'text-brand-300' : 'text-slate-400 hover:text-slate-100'}`}>
+            <Settings className="w-4 h-4" />
+          </button>
+        )}
+        {adminGroups.length > 0 && <AdminDrawer open={adminOpen} onClose={() => setAdminOpen(false)} groups={adminGroups} />}
 
         {/* Window controls — the desktop build draws its own title bar
             (frame: false), so these ARE the window buttons. In the browser
