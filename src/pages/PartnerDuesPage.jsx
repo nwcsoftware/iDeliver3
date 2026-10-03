@@ -169,7 +169,7 @@ export default function PartnerDuesPage() {
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
 
     doc.setFontSize(14); doc.setTextColor(20)
-    doc.text('Partner Dues', marginX, 16)
+    doc.text('Partner Settlements', marginX, 16)
 
     // The period and filters, spelled out — a report without them invites the
     // question "for which dates?" every single time.
@@ -224,7 +224,7 @@ export default function PartnerDuesPage() {
     if (activeCurs.length === 0) doc.text('Nothing outstanding for this selection.', marginX, y)
 
     const stamp = [dateFrom, dateTo].filter(Boolean).join('_') || now.toISOString().slice(0, 10)
-    doc.save(`partner-dues-${stamp}.pdf`)
+    doc.save(`partner-settlements-${stamp}.pdf`)
   }
 
   /* ── record a payout ──────────────────────────────────────── */

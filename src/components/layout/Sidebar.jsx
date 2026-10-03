@@ -25,9 +25,12 @@ import SearchField from '../ui/SearchField'
    current page opens itself. */
 
 export const pinnedNav = [
-  { to: '/',           icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/deliveries', icon: Package,         label: 'Orders'    },
-  { to: '/tracking',   icon: MapPin,          label: 'Tracking'  },
+  { to: '/',                 icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/deliveries',       icon: Package,         label: 'Orders'    },
+  // On the rail since 3 Oct 2026 (the menu sheet): opened as often as Orders.
+  { to: '/packages',         icon: Boxes,           label: 'Packages' },
+  { to: '/returnable-items', icon: RotateCcw,       label: 'Returnable Items' },
+  { to: '/tracking',         icon: MapPin,          label: 'Tracking'  },
 ]
 
 /* The foot of the bar, above NX: two screens reached from anywhere without
@@ -45,31 +48,31 @@ export const navGroups = [
       { to: '/closed-orders',    icon: PackageCheck,  label: 'Closed Orders' },
       // The only list of cancelled orders — they are excluded everywhere else.
       { to: '/cancelled-orders', icon: Ban,           label: 'Cancelled Orders' },
-      { to: '/packages',         icon: Boxes,         label: 'Packages' },
-      { to: '/returnable-items', icon: RotateCcw,     label: 'Returnable Items' },
-      { to: '/driver-dues',      icon: HandCoins,     label: 'Driver Settlements' },
     ],
   },
   {
+    /* Every settlement in one place — drivers, credit accounts, partners,
+       suppliers, retail invoices — with the day's money beside them. */
     key: 'cash', label: 'Cash & Collections', icon: Banknote,
     items: [
-      { to: '/daily-collection', icon: Banknote,   label: 'Daily Collection' },
-      { to: '/cashier-box',      icon: Wallet,     label: 'Cashier Box' },
-      { to: '/credit-customers', icon: CreditCard, label: 'Credit Customers' },
-      { to: '/retail-invoices',  icon: Receipt,    label: 'Retail Invoices' },
+      { to: '/driver-dues',          icon: HandCoins,      label: 'Driver Settlements' },
+      { to: '/credit-customers',     icon: CreditCard,     label: 'Credit Accounts Settlements' },
+      { to: '/partner-dues',         icon: Handshake,      label: 'Partner Settlements' },
+      { to: '/supplier-settlements', icon: Store,          label: 'Supplier Settlements' },
+      { to: '/party-statements',     icon: Wallet,         label: 'Shop Statements' },
       // Amounts that look like they were typed against the wrong currency.
-      { to: '/currency-check',   icon: ArrowRightLeft, label: 'Currency Check' },
+      { to: '/currency-check',       icon: ArrowRightLeft, label: 'Currency Check' },
+      { to: '/daily-collection',     icon: Banknote,       label: 'Daily Collection' },
+      { to: '/cashier-box',          icon: Wallet,         label: 'Cashier Box' },
+      { to: '/retail-invoices',      icon: Receipt,        label: 'Retail Invoices Settlements' },
     ],
   },
   {
-    key: 'shops', label: 'Shops & Partners', icon: Store,
+    key: 'products', label: 'Products & Inventory', icon: Tag,
     items: [
-      { to: '/partner-dues',         icon: Handshake, label: 'Partner Dues' },
-      { to: '/supplier-settlements', icon: Store,     label: 'Supplier Settlements' },
-      { to: '/party-statements',     icon: Wallet,    label: 'Shop Statements' },
-      { to: '/products',             icon: Tag,       label: 'Products' },
+      { to: '/products',  icon: Tag,   label: 'Products' },
       // What is actually on hand, as opposed to what we sell (fix126).
-      { to: '/inventory',            icon: Boxes,     label: 'Inventory' },
+      { to: '/inventory', icon: Boxes, label: 'Inventory' },
     ],
   },
   {
@@ -102,6 +105,9 @@ export const navGroups = [
       // the Reports group shows revenue, which the whole office may see.
       { to: '/top-items', icon: Trophy, label: 'Most Sold Items', adminOnly: true },
       { to: '/reports', icon: BarChart3, label: 'Reports' },
+      // Moved here from Orders & Delivery (3 Oct 2026); it also opens from the
+      // Packages page, which is how the rest of the office reaches it.
+      { to: '/package-labels', icon: Tags, label: 'Package Labels' },
       // Finished work only, per currency: fees, stories, packages, invoices —
       // with the split by order type and by month.
       { to: '/closed-orders-report', icon: PackageCheck, label: 'Closed Orders Report' },
@@ -112,9 +118,6 @@ export const navGroups = [
       // Credit vs regular customers: fees, packages and shop invoices,
       // what came in and what is still owed either way.
       { to: '/customer-categories', icon: Scale, label: 'Customer Categories' },
-      // Moved here from Orders & Delivery (3 Oct 2026); it also opens from the
-      // Packages page, which is how the rest of the office reaches it.
-      { to: '/package-labels', icon: Tags, label: 'Package Labels' },
     ],
   },
 ]
@@ -430,9 +433,10 @@ export default function Sidebar() {
       </aside>
 
       {/* ── Secondary fly-out menu — sits right next to the sidebar and moves
-            with it (collapse/expand) since it's the next flex sibling. ──────── */}
+            with it (collapse/expand) since it's the next flex sibling. w-80:
+            wide enough for the longest names ("Credit Accounts Settlements"). ── */}
       {secondaryOpen && (
-        <aside className="w-64 flex-shrink-0 bg-surface-card border-r border-surface-border flex flex-col transition-all duration-200">
+        <aside className="w-80 flex-shrink-0 bg-surface-card border-r border-surface-border flex flex-col transition-all duration-200">
           <div className="h-[64px] flex items-center justify-between px-4 border-b border-surface-border">
             <span className="text-sm font-semibold text-slate-200">Menu</span>
             <button onClick={() => setSecondaryOpen(false)}
