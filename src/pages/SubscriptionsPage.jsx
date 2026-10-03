@@ -315,7 +315,8 @@ export default function SubscriptionsPage() {
       if (statusFilter !== 'all' && st !== statusFilter) return false
       if (partyFilter !== 'all' && !(r.contact?.contact_types ?? []).includes(partyFilter)) return false
       if (renewalFilter && renewalStage(r, today, covered.has(ownerKey(r))).stage !== renewalFilter) return false
-      if (agreeFilter && (agreements.get(r.contact_id)?.status || 'pending') !== agreeFilter) return false
+      // Partners are never asked to sign the supplier agreement, so they have no answer to filter on.
+      if (agreeFilter && (isPartnerSubscription(r) || (agreements.get(r.contact_id)?.status || 'pending') !== agreeFilter)) return false
       if (!q) return true
       return [contactLabel(r.contact), r.description, r.contact?.mobile]
         .some(v => String(v ?? '').toLowerCase().includes(q))
@@ -1217,6 +1218,12 @@ export default function SubscriptionsPage() {
                   <td className="px-4 py-3">
                     {(() => {
                       if (agreementsOff) return <span className="text-slate-600 text-[11px]">—</span>
+                      /* The agreement is the SUPPLIER's monthly-plan agreement; a
+                         partner is never asked to sign it, so "Pending" here would
+                         wait for an answer that cannot come. */
+                      if (isPartnerSubscription(r)) {
+                        return <span className="text-slate-600 text-[11px]" title="Partners do not sign the supplier agreement">—</span>
+                      }
                       const ag = agreementOf(r)
                       const ast = agreementStatusOf(r)
                       const cls = AGREEMENT_STATUS[ast]?.cls ?? AGREEMENT_STATUS.pending.cls
