@@ -362,18 +362,6 @@ export default function DailyCollectionPage() {
         subtitle={period === 'today' ? 'Today’s payments…' : 'The payments for the dates you chose…'}
         steps={LOAD_STEPS.map((label, i) => ({ label, done: i < step }))}
       />
-      {/* ── header ─────────────────────────────────────────── */}
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-lg border flex items-center justify-center bg-green-600/20 border-green-600/30">
-          <Banknote className="w-4 h-4 text-green-400" />
-        </div>
-        <div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {filtered.length} collection{filtered.length === 1 ? '' : 's'}
-            {shown && <> · {shown.from === shown.to ? shown.from : `${shown.from} to ${shown.to}`}</>}
-          </p>
-        </div>
-      </div>
 
       {error && (
         <div className="flex items-start gap-2 text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
@@ -474,7 +462,10 @@ export default function DailyCollectionPage() {
           otherwise off the top of the screen by the time you reach the rows. */}
       <div className="card overflow-hidden flex-1 min-h-0 flex flex-col">
         <div className="overflow-auto flex-1 min-h-0">
-        <table className="w-full text-xs">
+        {/* h-full: a table's height is a minimum, so a short day still fills
+            the card, and the spacer row below takes the slack — the footer
+            sits on the card's bottom edge instead of floating under the rows. */}
+        <table className="w-full h-full text-xs">
           <thead className="sticky top-0 z-10 bg-surface-card">
             <tr className="text-left text-[10px] uppercase tracking-wider text-slate-500">
               <SortTh label="Delivery date"    sortKey="date"    sort={sort} onSort={cycle} />
@@ -552,15 +543,28 @@ Click to open the order.` : '')}
                 </td>
               </tr>
             ))}
+            <tr aria-hidden="true" className="h-full"><td colSpan={9} className="p-0" /></tr>
           </tbody>
-          {totalCurs.length > 0 && (
-            <tfoot>
-              <tr className="border-t border-surface-border bg-surface-hover/30">
-                <td colSpan={2} className="px-3 py-2 text-right text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Total</td>
+          {/* Frozen to the bottom of the card: the totals, the count and the
+              warnings stay in view however far the list is scrolled. */}
+          <tfoot className="sticky bottom-0 z-10 bg-surface-card">
+              <tr className="border-t border-surface-border bg-surface-hover/30 shadow-[0_-1px_0_0_rgba(51,65,85,0.6)]">
+                <td colSpan={2} className="px-3 py-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg border flex items-center justify-center bg-green-600/20 border-green-600/30 flex-shrink-0">
+                      <Banknote className="w-3.5 h-3.5 text-green-400" />
+                    </div>
+                    <span className="text-xs text-slate-400 whitespace-nowrap">
+                      {filtered.length} collection{filtered.length === 1 ? '' : 's'}
+                      {shown && <> · {shown.from === shown.to ? shown.from : `${shown.from} to ${shown.to}`}</>}
+                    </span>
+                    <span className="ml-auto text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Total</span>
+                  </div>
+                </td>
                 <td className="px-3 py-2 text-right">
-                  {totalCurs.map(c => (
+                  {totalCurs.length ? totalCurs.map(c => (
                     <div key={c} className="tabular-nums font-semibold text-green-300 whitespace-nowrap">{fmtMoney(totals[c], c)}</div>
-                  ))}
+                  )) : <span className="text-slate-600">—</span>}
                 </td>
                 <td colSpan={5} />
                 {/* The ninth column: without it the footer stopped short and left
@@ -571,8 +575,7 @@ Click to open the order.` : '')}
                     : <span className="text-[11px] text-slate-500">No warnings</span>}
                 </td>
               </tr>
-            </tfoot>
-          )}
+          </tfoot>
         </table>
         </div>
       </div>
