@@ -496,9 +496,13 @@ export default function AppSettingsPage() {
           const saveCell = (row, dirty) => (
             <td className="px-2 py-2 text-right">
               {rowMsg[row] && <span className={`block text-[11px] mb-1 ${rowMsg[row].ok ? 'text-green-400' : 'text-rose-300'}`}>{rowMsg[row].text}</span>}
+              {/* Named by aria-label, not an sr-only span: sr-only is position:absolute,
+                  and with no positioned ancestor each one landed against <body>, below
+                  the app frame — the window grew a scrollbar that dragged the whole frame
+                  up past the sidebar. */}
               <button type="button" onClick={() => saveRow(row)} disabled={!dirty || rowBusy === row} title="Save this row"
-                className="btn-primary p-2 text-xs disabled:opacity-40">
-                <Save className="w-3.5 h-3.5" /><span className="sr-only">Save</span>
+                aria-label="Save" className="btn-primary p-2 text-xs disabled:opacity-40">
+                <Save className="w-3.5 h-3.5" />
               </button>
             </td>
           )
