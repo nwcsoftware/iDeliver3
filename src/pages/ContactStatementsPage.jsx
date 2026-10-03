@@ -66,6 +66,8 @@ export default function ContactStatementsPage() {
     setLoadingTransactions(true)
 
     // 1) Orders where this contact is the customer — charges + their payments.
+    //    `ads` is what a Story order charges: without it the order posted 0 and
+    //    the customer's payment for it read as credit.
     const { data: orders } = await fetchAllRows(() => {
       let q = supabase.from('delivery_orders').select(`
         id, order_number, recipient_name, currency, delivery_fee,
@@ -75,6 +77,7 @@ export default function ContactStatementsPage() {
         delivery_packages(package_price, paid, currency, provider_id),
         order_services(service_fees, service_fees_currency),
         retail_goods_invoices(invoice_value, currency, exclude_calculation, contact_id),
+        ads(price, currency),
         payment_collections(id, amount, currency, collection_type, collected_at, collected_by, collected_by_name)
       `).eq('customer_id', contact.id)
       if (COMPANY_ID) q = q.eq('company_id', COMPANY_ID)

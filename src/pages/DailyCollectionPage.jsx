@@ -123,7 +123,9 @@ async function fetchOrders(ids) {
   for (let i = 0; i < clean.length; i += CHUNK) slices.push(clean.slice(i, i + CHUNK))
   // Amount fields are included so we can compare the order total (packages &
   // external retail only when their paid flag is false — orderTotalsByCurrency
-  // handles that) against everything collected on the order.
+  // handles that) against everything collected on the order. Every field that
+  // function reads must be here: without `ads`, a Story order's total read as
+  // 0 and every payment on one was flagged as collected over the total.
   const results = await Promise.all(slices.map(slice =>
     supabase.from('delivery_orders')
       .select(`
@@ -134,6 +136,7 @@ async function fetchOrders(ids) {
         delivery_packages(package_price, paid, currency),
         order_services(service_fees, service_fees_currency),
         retail_goods_invoices(invoice_value, exclude_calculation, currency),
+        ads(price, currency),
         payment_collections(amount, currency)
       `)
       .in('id', slice)))
@@ -308,6 +311,7 @@ export default function DailyCollectionPage() {
     return t
   }, [filtered])
   const totalCurs = CURRENCIES.filter(c => totals[c])
+  const warnings  = filtered.filter(r => r.mismatch).length
 
   // A boolean, not the last length: `0 && <button>` prints a stray 0 on the page.
   const hasFilters = !!(search || nature || typeFilter.length || sourceFilter.length)
@@ -559,6 +563,13 @@ Click to open the order.` : '')}
                   ))}
                 </td>
                 <td colSpan={5} />
+                {/* The ninth column: without it the footer stopped short and left
+                    a hole under Warning. */}
+                <td className="px-3 py-2 text-center whitespace-nowrap">
+                  {warnings
+                    ? <span className="text-[11px] font-semibold text-red-400">{warnings} to check</span>
+                    : <span className="text-[11px] text-slate-500">No warnings</span>}
+                </td>
               </tr>
             </tfoot>
           )}
