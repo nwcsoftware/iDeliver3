@@ -179,7 +179,6 @@ function orderWarnings(o, currencyLimits) {
   const story     = isStoryOrder(o)                      // no delivery concept
   const completed = normalizeStatus(o?.status) === 'completed'
   const delivered = story ? true : o?.delivery_status === 'Delivered'   // story: N/A → treat as met
-  const free      = o?.is_free_order === true
 
   const r2     = n => Math.round((Number(n) || 0) * 100) / 100
   const totals = orderTotalsByCurrency(o)
@@ -189,12 +188,13 @@ function orderWarnings(o, currencyLimits) {
   // Fully collected = there's a real total and no currency is short.
   const fullyCollected = totalPositive && [...curs].every(c => r2(paid[c]) >= r2(totals[c]) - 0.009)
 
-  // 1) Normal (non-credit, non-free) customers pay cash. Credit customers may
+  // 1) Normal (non-credit) customers pay cash. Credit customers may
   //    legitimately close unpaid / partially paid, so they're skipped here.
   //    • If a payment exists, the total must match it — flag any mismatch.
   //    • If NO payment exists, it's only a problem once the scheduled time has
   //      passed (a future/in-progress order simply hasn't been collected yet).
-  if (!isCreditCustomerOrder(o) && !free) {
+  // A free order is checked too: its total is its outside costs, which are collected.
+  if (!isCreditCustomerOrder(o)) {
     const hasPayments = [...curs].some(c => r2(paid[c]) > 0)
     if (hasPayments) {
       const diffs = []
@@ -222,7 +222,7 @@ function orderWarnings(o, currencyLimits) {
     w.push(`Order is closed but ${parts.join(' and ')}`)
   }
   // 4) Money fully collected, but the order isn't Completed and/or not Delivered.
-  if (!free && fullyCollected && (!completed || !delivered)) {
+  if (fullyCollected && (!completed || !delivered)) {
     const parts = []
     if (!completed) parts.push(`order status is “${normalizeStatus(o?.status) || '—'}” (not Completed)`)
     if (!delivered) parts.push(`delivery status is “${o?.delivery_status || '—'}” (not Delivered)`)
@@ -486,7 +486,7 @@ const BASE_FORM = {
   scheduled_date: '', scheduled_time_from: '', scheduled_time_to: '',
   // "We purchased the goods" → the order earns a month-end commission from the shop.
   is_procurement: false,
-  // "It is a free order" → total waived to zero, closable with no payment.
+  // "It is a free order" → our charges waived; shop invoices and unpaid packages still collected.
   is_free_order: false,
 }
 
@@ -907,6 +907,12 @@ function TimeField({ label, value, onChange, leftButtons, rightButtons }) {
 
 function lineTotal(it) {
   return Math.max(0, (Number(it.quantity) || 0) * (Number(it.unit_price) || 0) - (Number(it.discount) || 0))
+}
+
+/* What a FREE order still owes: unpaid partner packages and shop invoices —
+   the same rule as orderTotalsByCurrency, for the form's live lines. */
+function outsideCosts(form, packages, retailInvoices) {
+  return calcTotals([], 0, form.currency, 0, 0, form.discount_currency, packages, [], retailInvoices, [], [])
 }
 
 function calcTotals(items, deliveryFee, feeCurrency, discount, vat, discountCurrency = feeCurrency,
@@ -2766,14 +2772,14 @@ export default function DeliveriesPage({ closed = false, partyContactId = null }
 
     const isFree = !!form.is_free_order
     const rawTotals = calcTotals(items, form.delivery_fee, form.currency, form.discount_amount, form.vat_amount, form.discount_currency, packages, services, retailInvoices, ads, customerItems)
-    // A free order is stored at zero total regardless of the items it carries.
-    const totals = isFree ? { USD: 0, LBP: 0, EUR: 0 } : rawTotals
+    // A free order is stored at its outside costs only (orderTotalsByCurrency).
+    const totals = isFree ? outsideCosts(form, packages, retailInvoices) : rawTotals
     const itemsInPrimary = items.filter(it => it.currency === form.currency).reduce((s, it) => s + lineTotal(it), 0)
 
     // Derive payment status from the payments list vs the order totals, per currency.
-    // A free order owes nothing, so it's stored as fully settled.
+    // A free order with no outside costs owes nothing, so it's stored as fully settled.
     const paidCur = paidByCurrency(payments)
-    const derivedPaymentStatus = isFree
+    const derivedPaymentStatus = isFree && !CURRENCIES.some(c => round2(totals[c] || 0) > 0)
       ? 'paid_to_office'
       : ['closed', 'refunded'].includes(form.payment_status)
         ? form.payment_status                       // preserve terminal states on edit
@@ -3536,10 +3542,12 @@ export default function DeliveriesPage({ closed = false, partyContactId = null }
   /* ── totals (live) ───────────────────────────────────────── */
 
   const rawTotals = calcTotals(items, form.delivery_fee, form.currency, form.discount_amount, form.vat_amount, form.discount_currency, packages, services, retailInvoices, ads, customerItems)
-  // A free order is waived to zero even when it carries items. rawTotals keeps the
-  // real value so we can warn before flipping the toggle on a non-zero order.
-  const totals    = form.is_free_order ? { USD: 0, LBP: 0, EUR: 0 } : rawTotals
-  const rawHasValue = CURRENCIES.some(c => round2(rawTotals[c] || 0) > 0)
+  // A free order keeps only its outside costs. rawTotals keeps the real value so
+  // we can say what is waived before the toggle goes on.
+  const outside   = outsideCosts(form, packages, retailInvoices)
+  const totals    = form.is_free_order ? outside : rawTotals
+  const waived    = Object.fromEntries(CURRENCIES.map(c => [c, round2((rawTotals[c] || 0) - (outside[c] || 0))]))
+  const rawHasValue = CURRENCIES.some(c => waived[c] > 0)
   const anyItems = items.length > 0 || packages.length > 0 || services.length > 0 || retailInvoices.length > 0 || ads.length > 0 || customerItems.length > 0 || Number(form.delivery_fee) > 0
 
   // Every order uses the same full form regardless of the customer; the picker
@@ -3586,8 +3594,9 @@ export default function DeliveriesPage({ closed = false, partyContactId = null }
       (c.company_name || '').toLowerCase() === trimmedRecipient.toLowerCase())
 
   const paidByCur     = paidByCurrency(payments)
-  // A free order owes nothing, so it reads as fully settled ("ready to close").
-  const paymentStatus = form.is_free_order ? 'paid_to_office' : derivePaymentStatus(paidByCur, totals)
+  // A free order with no outside costs owes nothing, so it reads as fully settled.
+  const paymentStatus = form.is_free_order && !CURRENCIES.some(c => round2(totals[c] || 0) > 0)
+    ? 'paid_to_office' : derivePaymentStatus(paidByCur, totals)
   const collectionFromCustomer = collectionFromPayStatus(paymentStatus)
 
   // A closed OR deactivated (cancelled/failed) order is locked: view-only, no edits.
@@ -5676,9 +5685,10 @@ export default function DeliveriesPage({ closed = false, partyContactId = null }
                     <span className="text-xs">
                       <span className={`font-medium ${form.is_free_order ? 'text-emerald-300' : 'text-slate-200'}`}>It is a free order (no charge)</span>
                       <span className="block text-[11px] text-slate-500">
-                        The order total becomes <span className="font-medium">zero</span> even if it has items, and it can be closed with no payment.
+                        Our charges are waived: items, services, the delivery fee and VAT. Shop invoices and
+                        unpaid partner packages are <span className="font-medium">still collected</span>.
                         {form.is_free_order && rawHasValue && (
-                          <span className="text-amber-400"> Waived value: {CURRENCIES.filter(c => round2(rawTotals[c] || 0) > 0).map(c => `${rawTotals[c].toFixed(c === 'LBP' ? 0 : 2)} ${c}`).join(', ')}.</span>
+                          <span className="text-amber-400"> Waived value: {CURRENCIES.filter(c => waived[c] > 0).map(c => `${waived[c].toFixed(c === 'LBP' ? 0 : 2)} ${c}`).join(', ')}.</span>
                         )}
                       </span>
                     </span>
@@ -6404,16 +6414,17 @@ export default function DeliveriesPage({ closed = false, partyContactId = null }
             <div className="p-4 space-y-3 text-sm text-slate-300">
               <p>Current total to be waived:</p>
               <ul className="space-y-1">
-                {CURRENCIES.filter(c => round2(rawTotals[c] || 0) > 0).map(c => (
+                {CURRENCIES.filter(c => waived[c] > 0).map(c => (
                   <li key={c} className="flex items-center justify-between text-xs">
                     <span className="text-slate-400">{c}</span>
-                    <span className="font-mono text-amber-300">{rawTotals[c].toFixed(c === 'LBP' ? 0 : 2)} {c}</span>
+                    <span className="font-mono text-amber-300">{waived[c].toFixed(c === 'LBP' ? 0 : 2)} {c}</span>
                   </li>
                 ))}
               </ul>
               <p className="text-xs text-slate-400">
-                The order will be recorded as <span className="text-emerald-300 font-medium">free of charge</span> (total $0) and can be
-                closed with no payment. This is logged against your user account.
+                The order will be recorded as <span className="text-emerald-300 font-medium">free of charge</span>. Shop invoices and
+                unpaid partner packages stay on it and are still collected; with none, it closes with no payment.
+                This is logged against your user account.
               </p>
             </div>
             <div className="flex items-center justify-end gap-2 p-4 border-t border-surface-border">

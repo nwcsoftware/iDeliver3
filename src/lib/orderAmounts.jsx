@@ -17,11 +17,20 @@ function contactName(c) {
 
 /* Per-currency total of a saved order, from its line items + fee/discount/vat. */
 export function orderTotalsByCurrency(o) {
-  // A free order is waived to zero regardless of the items it carries, so it
-  // reads as $0 everywhere (lists, settlements, payment popups).
-  if (o?.is_free_order === true) return {}
+  /* A FREE order (rule of 3 Oct 2026) waives the office's own charges — our
+     items, services, ads, the delivery fee and VAT — but not money spent for
+     the customer: a shop invoice paid from petty cash, or a partner's package
+     not yet paid, is still owed and still collected. Waiving those too made a
+     driver's cash on a free order invisible: flagged on Daily Collection and
+     left out of Driver Settlements. */
+  const free = o?.is_free_order === true
   const t = {}
   const add = (cur, n) => { if (n) t[cur] = (t[cur] || 0) + n }
+  if (free) {
+    for (const p of (o.delivery_packages ?? []))    if (!p.paid) add(p.currency || o.currency || 'USD', Number(p.package_price) || 0)
+    for (const r of (o.retail_goods_invoices ?? [])) if (!r.exclude_calculation) add(r.currency || 'USD', Number(r.invoice_value) || 0)
+    return t
+  }
   const active = (o.order_items ?? []).filter(it => !it.is_deleted)
   for (const it of active) add(it.currency || 'USD', Number(it.line_total || 0))
   // Packages, services & external retail invoices each carry their own currency.
@@ -151,6 +160,8 @@ export function fmtAmount(n, cur) {
      fromDriver     to collect from the driver = what the driver collected (= collected)
      pending        Order Pending = localRetail + fees                         */
 export function orderAmountBreakdown(o, filterContactId = null) {
+  // A free order keeps only its outside costs, as orderTotalsByCurrency does.
+  const free        = o?.is_free_order === true
   const feeCur      = o.currency || 'USD'
   const discountCur = o.discount_currency || o.currency || 'USD'
 
@@ -170,7 +181,7 @@ export function orderAmountBreakdown(o, filterContactId = null) {
   if (!filterContactId) {
     // Paid packages / invoices are still listed (so they're visible) but flagged
     // paid — the popup crosses them out and they don't add to the category sum.
-    for (const it of (o.order_items ?? []).filter(i => !i.is_deleted)) bucket(it.currency || 'USD').localRetail += Number(it.line_total) || 0
+    if (!free) for (const it of (o.order_items ?? []).filter(i => !i.is_deleted)) bucket(it.currency || 'USD').localRetail += Number(it.line_total) || 0
   }
   for (const p of (o.delivery_packages ?? [])) {
     if (filterContactId && p.provider_id !== filterContactId) continue
@@ -183,8 +194,8 @@ export function orderAmountBreakdown(o, filterContactId = null) {
     for (const s of (o.order_services ?? [])) {
       const amt = Number(s.service_fees) || 0
       const b = bucket(s.service_fees_currency || 'USD')
-      b.services += amt
-      b.serviceLines.push({ name: contactName(s.provider), amount: amt, paid: false })
+      if (!free) b.services += amt
+      b.serviceLines.push({ name: contactName(s.provider), amount: amt, paid: free })
     }
   }
   for (const r of (o.retail_goods_invoices ?? [])) {
@@ -194,7 +205,7 @@ export function orderAmountBreakdown(o, filterContactId = null) {
     if (!r.exclude_calculation) b.externalRetail += amt
     b.externalLines.push({ name: (r.shop_name || '').trim(), amount: amt, paid: !!r.exclude_calculation })
   }
-  if (!filterContactId) {
+  if (!filterContactId && !free) {
     // Ads (Story orders) are sold time rather than goods, but they are money on
     // the order all the same — orderTotalsByCurrency has always counted them, so
     // the breakdown must too or the two disagree.

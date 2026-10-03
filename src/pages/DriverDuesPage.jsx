@@ -101,7 +101,13 @@ function isSettlementEligible(o) {
      row, and the credit branch tests only for collected cash), and that is
      exactly the kind of thing this guard is for. */
   if (isCancelledOrder(o)) return false
-  if (o?.is_free_order === true) return false
+  /* A free order the driver carried no money for stays out. One with outside
+     costs (a shop invoice, an unpaid package) or cash collected is settled like
+     any other — that money is in the driver's hands. */
+  if (o?.is_free_order === true) {
+    const owed = orderTotalsByCurrency(o), dc = orderDriverCollectedByCurrency(o)
+    if (!CURRENCIES.some(c => round2(owed[c] || 0) > 0 || round2(dc[c] || 0) > 0)) return false
+  }
   // Orders billed to a CREDIT account carry no cash by default (fix144 — the
   // account decides, not the customer), but if the driver actually
   // collected from the customer, that cash must still be reconciled here — so the
