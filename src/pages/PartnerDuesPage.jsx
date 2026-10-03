@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { CURRENCIES, buildPartnerDues, sumPartnerDues } from '../lib/partnerDues'
+import SearchMultiSelect from '../components/SearchMultiSelect'
 
 /* Partner Dues — what we owe each partner for the packages they sent through us.
 
@@ -51,10 +52,9 @@ export default function PartnerDuesPage() {
   // Show every partner with package movement by default (settled ones included,
   // with a disabled Pay button). Users can flip "Outstanding only" to hide settled.
   const [onlyDue,  setOnlyDue]  = useState(false)
-  // One partner picked from the dropdown, on top of the free-text search. The
-  // box is typeable (datalist), so we keep the typed text and resolve it to an id.
-  const [partnerPick, setPartnerPick] = useState('')
-  const [partnerId,   setPartnerId]   = useState('')
+  // The partners picked in the Partner box, on top of the free-text search —
+  // one, several, or none (= all), the same box as Customer on Daily Orders.
+  const [partnerIds, setPartnerIds] = useState([])
 
   // Record-payout modal — an editable list of { currency, amount } lines, so one
   // payout can settle several currencies at once.
@@ -111,14 +111,14 @@ export default function PartnerDuesPage() {
       // A retired partner is invisible to everyone but the super admin, here as
       // everywhere else. Its dues are settled before it can be retired at all.
       if (!canSeeRetired && inactiveContactIds?.has(p.id)) return false
-      if (partnerId && p.id !== partnerId) return false
+      if (partnerIds.length && !partnerIds.includes(p.id)) return false
       const hit = !q || [p.name, p.code, accountNos[p.id]]
         .some(v => String(v ?? '').toLowerCase().includes(q))
       if (!hit) return false
       if (onlyDue && !p.curs.some(c => round2(p.cur[c].dues) !== 0)) return false
       return true
     })
-  }, [list, search, partnerId, onlyDue, accountNos, inactiveContactIds, canSeeRetired])
+  }, [list, search, partnerIds, onlyDue, accountNos, inactiveContactIds, canSeeRetired])
 
   /* Options for the partner dropdown — every partner the dues list knows about,
      labelled so typing either the name or the code lands on the right one. */
@@ -126,7 +126,7 @@ export default function PartnerDuesPage() {
     const opts = list
       .filter(p => canSeeRetired || !inactiveContactIds?.has(p.id))
       .map(p => ({
-        id: p.id,
+        value: p.id,
         label: [p.name, p.code, accountNos[p.id]].filter(Boolean).join(' · '),
       }))
     opts.sort((a, b) => a.label.localeCompare(b.label))
@@ -309,20 +309,12 @@ export default function PartnerDuesPage() {
               placeholder="Partner name, code or account number" />
           </div>
         </div>
-        <div className="min-w-[200px]">
-          <label className="label">Partner</label>
-          <input list="partner-dues-options" className="input py-1.5 text-xs" value={partnerPick}
-            placeholder="Type a partner name or code"
-            onChange={e => {
-              const v = e.target.value
-              setPartnerPick(v)
-              const hit = partnerOptions.find(o => o.label === v)
-              setPartnerId(hit ? hit.id : '')
-            }} />
-          <datalist id="partner-dues-options">
-            {partnerOptions.map(o => <option key={o.id} value={o.label} />)}
-          </datalist>
-        </div>
+        <SearchMultiSelect
+          label="Partner" Icon={Handshake} width="w-56"
+          allLabel="All partners" searchPlaceholder="Search name, code or account…"
+          options={partnerOptions}
+          value={partnerIds} onChange={setPartnerIds}
+        />
         <div>
           <label className="label">Closed from</label>
           <input type="date" className="input py-1.5 text-xs" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
@@ -337,8 +329,8 @@ export default function PartnerDuesPage() {
                     : 'bg-surface-hover border-surface-border text-slate-400 hover:text-slate-200'}`}>
           Outstanding only
         </button>
-        {(search || partnerPick || dateFrom || dateTo) && (
-          <button type="button" onClick={() => { setSearch(''); setPartnerPick(''); setPartnerId(''); setDateFrom(''); setDateTo('') }}
+        {(search || partnerIds.length > 0 || dateFrom || dateTo) && (
+          <button type="button" onClick={() => { setSearch(''); setPartnerIds([]); setDateFrom(''); setDateTo('') }}
             className="h-[34px] px-3 rounded-lg text-xs font-medium border border-surface-border text-slate-400 hover:text-slate-200 inline-flex items-center gap-1.5">
             <FilterX className="w-3.5 h-3.5" /> Clear
           </button>
