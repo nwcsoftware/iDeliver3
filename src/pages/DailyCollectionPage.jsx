@@ -8,6 +8,8 @@ import { useAuth } from '../context/AuthContext'
 import { useTableSort, SortTh } from '../components/ui/SortableTable'
 import SearchMultiSelect from '../components/SearchMultiSelect'
 import { OrderNumber, useOrderQuickView } from '../components/orders/OrderQuickView'
+import DataLoadingOverlay from '../components/ui/DataLoadingOverlay'
+import { todayStr, addDays } from '../lib/subscriptions'
 
 /* Daily Collection — every recorded payment (payment_collections) with the order
    it belongs to. Shows the delivery date, order number, amount, driver, source,
@@ -32,6 +34,61 @@ const NATURES = [
 const NO_VALUE = '__none__'
 
 const CURRENCIES = ['USD', 'LBP', 'EUR']
+
+/* WHICH DAYS ARE LOADED. The page used to read every payment ever recorded,
+   and every order behind them, before it showed a single row — the slowest
+   page in the office for the one question asked most: what came in today.
+   It now loads one window of days at a time, today first, and reads another
+   only when someone asks for it. */
+export const PERIODS = [
+  { key: 'today',  label: 'Today' },
+  { key: 'week',   label: 'This week' },
+  { key: '2weeks', label: 'Last 2 weeks' },
+  { key: 'month',  label: 'This month' },
+  { key: 'range',  label: 'Between dates' },
+]
+export function periodWindow(key, today = todayStr()) {
+  switch (key) {
+    case 'today':  return { from: today, to: today }
+    // Monday to today.
+    case 'week':   return { from: addDays(today, -((new Date(`${today}T00:00:00`).getDay() + 6) % 7)), to: today }
+    case '2weeks': return { from: addDays(today, -13), to: today }
+    case 'month':  return { from: `${today.slice(0, 8)}01`, to: today }
+    default:       return null
+  }
+}
+const LOAD_STEPS = ['Finding the orders for these dates', 'Reading the payments', 'Reading the orders behind them', 'Building the list']
+const PC_COLS = 'id, order_id, amount, currency, collected_at, collected_by_name, collection_group, collection_type, account_nature, main_account'
+const chunked = (ids, n = 200) => {
+  const out = []
+  for (let i = 0; i < ids.length; i += n) out.push(ids.slice(i, i + n))
+  return out
+}
+
+/* The payments whose row would carry a date inside [from, to]. A row's date is
+   its order's delivery date — closed, else scheduled — and only for a payment
+   with no order to be found, the day it was collected. So: the payments on the
+   orders delivered in the window, plus those collected in it (which covers the
+   orphans); the exact rule is applied once the orders are read. */
+async function paymentsBetween(from, to, step) {
+  const lo = `${from}T00:00:00Z`, hi = `${addDays(to, 1)}T00:00:00Z`
+  step(0)
+  const { data: os, error: e1 } = await fetchAllRows(() => supabase.from('delivery_orders').select('id')
+    .or(`and(closed_at.gte."${lo}",closed_at.lt."${hi}"),and(closed_at.is.null,scheduled_date.gte.${from},scheduled_date.lte.${to})`))
+  if (e1) throw new Error(e1.message)
+  step(1)
+  const [byOrder, byDay] = await Promise.all([
+    Promise.all(chunked((os ?? []).map(o => o.id)).map(ids =>
+      fetchAllRows(() => supabase.from('payment_collections').select(PC_COLS).in('order_id', ids)))),
+    fetchAllRows(() => supabase.from('payment_collections').select(PC_COLS).gte('collected_at', lo).lt('collected_at', hi)),
+  ])
+  const all = new Map()
+  for (const r of [...byOrder, byDay]) {
+    if (r.error) throw new Error(r.error.message)
+    for (const pc of r.data ?? []) all.set(pc.id, pc)
+  }
+  return [...all.values()].sort((a, b) => String(b.collected_at || '').localeCompare(String(a.collected_at || '')))
+}
 const round2 = n => Math.round((Number(n) || 0) * 100) / 100
 
 
@@ -120,10 +177,9 @@ function mismatchNote(o) {
 }
 
 export default function DailyCollectionPage() {
-  const { COMPANY_ID, loadFullOrderHistory } = useApp()
-  // The startup fetch only covers the last few days; this page reads
-  // further back, so it asks for the full history once.
-  useEffect(() => { loadFullOrderHistory?.() }, [loadFullOrderHistory])
+  /* It reads its own orders for the days loaded, and the order popup reads its
+     own too — so it no longer pulls the app's full order history on opening. */
+  const { COMPANY_ID } = useApp()
   const { hasRole } = useAuth()
   /* The office sees this page: super admin, admin and call centre alike. It is
      the record of what was collected, and the people who collect it are the
@@ -140,26 +196,27 @@ export default function DailyCollectionPage() {
   const [error,   setError]   = useState('')
 
   const [search,   setSearch]   = useState('')
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo,   setDateTo]   = useState('')
+  const [period,   setPeriod]   = useState('today')
+  const [rangeFrom, setRangeFrom] = useState('')
+  const [rangeTo,   setRangeTo]   = useState('')
+  const [shown,    setShown]    = useState(null)      // { from, to } of the rows on screen
+  const [step,     setStep]     = useState(-1)        // the loading popup's progress
   const [nature,   setNature]   = useState('')     // '' = all, else Cash | Credit
   // Both empty = all, the same meaning they carry on the Deliveries page.
   const [typeFilter,   setTypeFilter]   = useState([])
   const [sourceFilter, setSourceFilter] = useState([])
 
 
-  const fetchCollections = useCallback(async () => {
+  const fetchCollections = useCallback(async ({ from, to }) => {
     if (!canSee) { setLoading(false); return }
     setLoading(true); setError('')
-    const { data: pcs, error: err } = await fetchAllRows(() =>
-      supabase.from('payment_collections')
-        .select('id, order_id, amount, currency, collected_at, collected_by_name, collection_group, collection_type, account_nature, main_account')
-        .order('collected_at', { ascending: false }))
-    if (err) { setError(err.message); setRows([]); setLoading(false); return }
-
-    let orderMap
-    try { orderMap = await fetchOrders((pcs ?? []).map(p => p.order_id)) }
-    catch (e) { setError(e.message); setRows([]); setLoading(false); return }
+    let pcs, orderMap
+    try {
+      pcs = await paymentsBetween(from, to, setStep)
+      setStep(2)
+      orderMap = await fetchOrders(pcs.map(p => p.order_id))
+    } catch (e) { setError(e.message); setRows([]); setLoading(false); setStep(-1); return }
+    setStep(3)
 
     /* Payments on a cancelled order are dropped: the order never happened, so
        there was no collection to report and nothing to reconcile. Filtered on
@@ -195,16 +252,25 @@ export default function DailyCollectionPage() {
         orderCollected: o ? fmtCurMap(orderCollectedByCurrency(o)): '—',
       }
     })
-    setRows(joined); setLoading(false)
+    // Only the rows whose own date falls in the window: a payment collected
+    // today on an order delivered last week belongs to last week.
+    setRows(joined.filter(r => r.deliveryDate >= from && r.deliveryDate <= to))
+    setShown({ from, to }); setLoading(false); setStep(-1)
   }, [canSee])
 
-  useEffect(() => { fetchCollections() }, [fetchCollections])
+  // Today, on opening; anything older only when asked for.
+  useEffect(() => { fetchCollections(periodWindow('today')) }, [fetchCollections])
+
+  function choosePeriod(key) {
+    setPeriod(key)
+    const w = periodWindow(key)
+    if (w) fetchCollections(w)
+  }
+  const rangeReady = rangeFrom && rangeTo && rangeFrom <= rangeTo
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     return rows.filter(r => {
-      if (dateFrom && (!r.deliveryDate || r.deliveryDate < dateFrom)) return false
-      if (dateTo   && (!r.deliveryDate || r.deliveryDate > dateTo))   return false
       if (nature && r.nature !== nature) return false
       if (typeFilter.length   && !typeFilter.includes(r.orderType || NO_VALUE))   return false
       if (sourceFilter.length && !sourceFilter.includes(r.sourceKey || NO_VALUE)) return false
@@ -215,7 +281,7 @@ export default function DailyCollectionPage() {
       ].map(v => String(v ?? '').toLowerCase()).join(' ')
       return hay.includes(q)
     })
-  }, [rows, search, dateFrom, dateTo, nature, typeFilter, sourceFilter])
+  }, [rows, search, nature, typeFilter, sourceFilter])
 
   /* The values actually present in these collections, rather than every type
      the company has ever defined — a filter offering something that cannot
@@ -243,9 +309,10 @@ export default function DailyCollectionPage() {
   }, [filtered])
   const totalCurs = CURRENCIES.filter(c => totals[c])
 
-  const hasFilters = search || dateFrom || dateTo || nature || typeFilter.length || sourceFilter.length
+  // A boolean, not the last length: `0 && <button>` prints a stray 0 on the page.
+  const hasFilters = !!(search || nature || typeFilter.length || sourceFilter.length)
   function clearFilters() {
-    setSearch(''); setDateFrom(''); setDateTo(''); setNature('')
+    setSearch(''); setNature('')
     setTypeFilter([]); setSourceFilter([])
   }
 
@@ -285,13 +352,22 @@ export default function DailyCollectionPage() {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden p-6 gap-4">
+      <DataLoadingOverlay
+        open={loading && step >= 0}
+        title="Loading collections"
+        subtitle={period === 'today' ? 'Today’s payments…' : 'The payments for the dates you chose…'}
+        steps={LOAD_STEPS.map((label, i) => ({ label, done: i < step }))}
+      />
       {/* ── header ─────────────────────────────────────────── */}
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 rounded-lg border flex items-center justify-center bg-green-600/20 border-green-600/30">
           <Banknote className="w-4 h-4 text-green-400" />
         </div>
         <div>
-          <p className="text-xs text-slate-500 mt-0.5">{filtered.length} collection{filtered.length === 1 ? '' : 's'}</p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {filtered.length} collection{filtered.length === 1 ? '' : 's'}
+            {shown && <> · {shown.from === shown.to ? shown.from : `${shown.from} to ${shown.to}`}</>}
+          </p>
         </div>
       </div>
 
@@ -312,12 +388,30 @@ export default function DailyCollectionPage() {
           </div>
         </div>
         <div>
-          <label className="label">Date from</label>
-          <input type="date" className="input py-1.5 text-xs" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
-        </div>
-        <div>
-          <label className="label">Date to</label>
-          <input type="date" className="input py-1.5 text-xs" value={dateTo} onChange={e => setDateTo(e.target.value)} />
+          <label className="label flex items-center gap-1"><Calendar className="w-3 h-3" /> Dates</label>
+          <div className="flex items-center gap-1 flex-wrap" role="group" aria-label="Dates to load">
+            {PERIODS.map(pd => (
+              <button key={pd.key} type="button" onClick={() => choosePeriod(pd.key)} disabled={loading}
+                aria-pressed={period === pd.key}
+                className={`h-[30px] px-2.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-60 ${period === pd.key
+                  ? 'bg-brand-500/15 border-brand-500/40 text-brand-300'
+                  : 'bg-surface-hover border-surface-border text-slate-400 hover:text-slate-200'}`}>
+                {pd.label}
+              </button>
+            ))}
+            {period === 'range' && (
+              <>
+                <input type="date" aria-label="From" className="input py-1 text-xs w-[8.5rem]" value={rangeFrom} max={rangeTo || undefined}
+                  onChange={e => setRangeFrom(e.target.value)} />
+                <span className="text-slate-500 text-xs">to</span>
+                <input type="date" aria-label="To" className="input py-1 text-xs w-[8.5rem]" value={rangeTo} min={rangeFrom || undefined}
+                  onChange={e => setRangeTo(e.target.value)} />
+                <button type="button" disabled={!rangeReady || loading}
+                  onClick={() => fetchCollections({ from: rangeFrom, to: rangeTo })}
+                  className="btn-primary h-[30px] px-3 text-xs disabled:opacity-40">Load</button>
+              </>
+            )}
+          </div>
         </div>
         <div>
           <label className="label flex items-center gap-1"><Landmark className="w-3 h-3" /> Account</label>
