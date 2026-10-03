@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { OrderNumber } from '../components/orders/OrderQuickView'
-import { FilterX, AlertCircle, Calendar, X } from 'lucide-react'
+import { FilterX, AlertCircle, Calendar, X, Tags } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { supabase, fetchAllRows } from '../lib/supabase'
 import ContactCombobox from '../components/orders/ContactCombobox'
 import { fetchOrdersByIds } from '../lib/packageOrders'
@@ -41,6 +42,7 @@ function deliveryDay(pk) {
 }
 
 export default function PackagesReportPage() {
+  const navigate = useNavigate()
   const { COMPANY_ID, loadFullOrderHistory, inactiveContactIds } = useApp()
   const { hasRole } = useAuth()
   const canSeeRetired = hasRole('super_admin')
@@ -320,6 +322,13 @@ export default function PackagesReportPage() {
             <FilterX className="w-3.5 h-3.5" /> Clear
           </button>
         )}
+        {/* The labels are printed from the packages, so their page opens from
+            here rather than from a menu button of its own. */}
+        <button type="button" onClick={() => navigate('/package-labels')}
+          title="Print package labels (58 × 60 mm)"
+          className="h-[34px] px-3 rounded-lg text-xs font-medium border border-brand-500/40 bg-brand-500/10 text-brand-300 hover:bg-brand-500/20 inline-flex items-center gap-1.5 ml-auto">
+          <Tags className="w-3.5 h-3.5" /> Package Labels
+        </button>
       </div>
 
       {/* ── totals ─────────────────────────────────────────── */}

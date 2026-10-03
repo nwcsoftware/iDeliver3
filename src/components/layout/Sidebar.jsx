@@ -38,7 +38,6 @@ export const navGroups = [
       // The only list of cancelled orders — they are excluded everywhere else.
       { to: '/cancelled-orders', icon: Ban,           label: 'Cancelled Orders' },
       { to: '/packages',         icon: Boxes,         label: 'Packages' },
-      { to: '/package-labels',   icon: Tags,          label: 'Package Labels' },
       { to: '/returnable-items', icon: RotateCcw,     label: 'Returnable Items' },
       { to: '/driver-dues',      icon: HandCoins,     label: 'Driver Settlements' },
     ],
@@ -105,6 +104,9 @@ export const navGroups = [
       // Credit vs regular customers: fees, packages and shop invoices,
       // what came in and what is still owed either way.
       { to: '/customer-categories', icon: Scale, label: 'Customer Categories' },
+      // Moved here from Orders & Delivery (3 Oct 2026); it also opens from the
+      // Packages page, which is how the rest of the office reaches it.
+      { to: '/package-labels', icon: Tags, label: 'Package Labels' },
     ],
   },
   {
