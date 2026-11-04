@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
-import { AlertTriangle, ClipboardList, FileDown, Info, PieChart as PieIcon } from 'lucide-react'
+import { AlertTriangle, ChevronLeft, ChevronRight, ClipboardList, FileDown, Info, PieChart as PieIcon } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { supabase, fetchAllRows } from '../lib/supabase'
 import { fmtAmount } from '../lib/orderAmounts'
 import {
   PERIODS, DEFAULT_PERIOD, summaryWindow, buildSummaryReport, retailSlices, dayText, qtyText,
+  monthKey, shiftMonth,
 } from '../lib/summaryReport'
 import { buildSummaryPdf, summaryPdfName } from '../lib/summaryReportPdf'
 import DataLoadingOverlay from '../components/ui/DataLoadingOverlay'
@@ -45,6 +46,7 @@ export default function SummaryReportPage() {
   const [periodKey,  setPeriodKey]  = useState(DEFAULT_PERIOD)
   const [customFrom, setCustomFrom] = useState('')
   const [customTo,   setCustomTo]   = useState('')
+  const [pickedMonth, setPickedMonth] = useState(() => monthKey())
 
   /* Item lines with their product: the shared order list carries items without
      a product name or quantity, so the Retails rows need their own read. Each
@@ -93,8 +95,8 @@ export default function SummaryReportPage() {
   }, [])
 
   const period = useMemo(
-    () => summaryWindow(periodKey, { customFrom, customTo }),
-    [periodKey, customFrom, customTo])
+    () => summaryWindow(periodKey, { customFrom, customTo, pickedMonth }),
+    [periodKey, customFrom, customTo, pickedMonth])
 
   const model = useMemo(
     () => buildSummaryReport({ orders, items, hiddenIds, from: period.from, to: period.to }),
@@ -103,6 +105,10 @@ export default function SummaryReportPage() {
   const slices     = useMemo(() => retailSlices(model.retailItems), [model.retailItems])
   const curs       = model.currencies
   const customOpen = periodKey === 'custom'
+  /* Month by month never runs past the current month: a month with nothing
+     dated in it yet would read as a dead one. */
+  const thisMonth  = monthKey()
+  const atLatest   = pickedMonth >= thisMonth
   const customDone = !customOpen || (customFrom && customTo)
 
   const [pdfBusy,  setPdfBusy]  = useState(false)
@@ -161,6 +167,20 @@ export default function SummaryReportPage() {
               {p.label}
             </button>
           ))}
+          {periodKey === 'pickMonth' && (
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => setPickedMonth(m => shiftMonth(m, -1))}
+                className="btn-ghost p-1.5 text-slate-400" title="Previous month">
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <input type="month" className="input w-auto py-1 text-xs" value={pickedMonth} max={thisMonth}
+                onChange={e => e.target.value && setPickedMonth(e.target.value > thisMonth ? thisMonth : e.target.value)} />
+              <button type="button" onClick={() => setPickedMonth(m => shiftMonth(m, 1))} disabled={atLatest}
+                className="btn-ghost p-1.5 text-slate-400 disabled:opacity-30" title="Next month">
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
           {customOpen && (
             <div className="flex items-center gap-1.5">
               <input type="date" className="input w-auto py-1 text-xs" value={customFrom}

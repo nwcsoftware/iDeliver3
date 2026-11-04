@@ -53,17 +53,43 @@ export const PERIODS = [
   { key: 'month',     label: 'This month',    note: 'The 1st to today.' },
   { key: 'lastMonth', label: 'Last month',    note: 'The previous calendar month, complete.' },
   { key: 'months3',   label: 'Last 3 months', note: 'This month and the two before it, to today.' },
+  { key: 'pickMonth', label: 'Month by month', note: 'One whole calendar month; step back and forth.' },
   { key: 'custom',    label: 'Between dates', note: 'Pick the two days yourself.' },
 ]
 export const DEFAULT_PERIOD = 'month'
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December']
+
+/** 'YYYY-MM' of a date, local. */
+export const monthKey = (d = new Date()) => ymd(d).slice(0, 7)
+
+/** Step a 'YYYY-MM' by n months. */
+export function shiftMonth(key, n) {
+  const [y, m] = String(key).split('-').map(Number)
+  return monthKey(new Date(y, (m || 1) - 1 + n, 1))
+}
+
+/* A picked month is the WHOLE calendar month, the 1st to its last day — the
+   current one included, so stepping through the year reads every month the
+   same way. (No order is dated in the future, so the days still to come add
+   nothing.) */
+function monthWindowOf(key) {
+  const [y, m] = String(key).split('-').map(Number)
+  return { from: ymd(new Date(y, m - 1, 1)), to: ymd(new Date(y, m, 0)), label: `${MONTH_NAMES[m - 1]} ${y}` }
+}
 
 /* The window a period covers, as local YYYY-MM-DD bounds, both inclusive.
    The named windows are reportPeriods' own, so "last month" means the same
    thing here as on every other report. Between dates swaps a back-to-front
    pair, and falls back to this month while either day is still blank. */
-export function summaryWindow(key, { customFrom = '', customTo = '', today = new Date() } = {}) {
+export function summaryWindow(key, { customFrom = '', customTo = '', pickedMonth = '', today = new Date() } = {}) {
   const label = (PERIODS.find(p => p.key === key) || PERIODS.find(p => p.key === DEFAULT_PERIOD)).label
   if (key === 'today') { const t = ymd(today); return { key, label, from: t, to: t } }
+  if (key === 'pickMonth') {
+    const ok = /^\d{4}-\d{2}$/.test(pickedMonth) ? pickedMonth : monthKey(today)
+    return { key, ...monthWindowOf(ok) }
+  }
   if (key === 'custom') {
     if (customFrom && customTo) {
       const [from, to] = customFrom <= customTo ? [customFrom, customTo] : [customTo, customFrom]
