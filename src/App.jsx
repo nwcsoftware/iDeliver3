@@ -16,6 +16,7 @@ import ReportsPage      from './pages/ReportsPage'
 import PerformanceReportPage from './pages/PerformanceReportPage'
 import CustomerCategoryReportPage from './pages/CustomerCategoryReportPage'
 import ClosedOrdersReportPage from './pages/ClosedOrdersReportPage'
+import SummaryReportPage from './pages/SummaryReportPage'
 import StoryOrdersReportPage from './pages/StoryOrdersReportPage'
 import CompanyPage      from './pages/CompanyPage'
 import ProductsPage          from './pages/ProductsPage'
@@ -216,6 +217,7 @@ function AppShell() {
                 <Route path="/performance" element={<StrictAdminRoute what="Performance"><PerformanceReportPage /></StrictAdminRoute>} />
                 <Route path="/customer-categories" element={<StrictAdminRoute what="Customer Categories"><CustomerCategoryReportPage /></StrictAdminRoute>} />
                 <Route path="/closed-orders-report" element={<StrictAdminRoute what="The Closed Orders Report"><ClosedOrdersReportPage /></StrictAdminRoute>} />
+                <Route path="/summary-report" element={<StrictAdminRoute what="The Summary Report"><SummaryReportPage /></StrictAdminRoute>} />
                 <Route path="/story-orders-report" element={<StrictAdminRoute what="The Story Orders Report"><StoryOrdersReportPage /></StrictAdminRoute>} />
                 <Route path="/top-items" element={<StrictAdminRoute what="Most Sold Items"><TopItemsReportPage /></StrictAdminRoute>} />
                 <Route path="/company"   element={<CompanyPage    />} />

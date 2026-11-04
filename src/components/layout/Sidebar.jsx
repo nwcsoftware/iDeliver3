@@ -111,6 +111,9 @@ export const navGroups = [
       // Finished work only, per currency: fees, stories, packages, invoices —
       // with the split by order type and by month.
       { to: '/closed-orders-report', icon: PackageCheck, label: 'Closed Orders Report' },
+      // Four lines at a glance — credit orders, ads, partners, retails by item —
+      // with a PDF.
+      { to: '/summary-report', icon: ClipboardList, label: 'Summary Report' },
       // Advertising sold, over time — read from the "story" order-service lines.
       { to: '/story-orders-report', icon: Megaphone, label: 'Story Orders Report' },
       // Earnings & volume over a chosen window (week / month / 3 months / all).
