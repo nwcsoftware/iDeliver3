@@ -17,6 +17,7 @@ import PerformanceReportPage from './pages/PerformanceReportPage'
 import CustomerCategoryReportPage from './pages/CustomerCategoryReportPage'
 import ClosedOrdersReportPage from './pages/ClosedOrdersReportPage'
 import SummaryReportPage from './pages/SummaryReportPage'
+import ManualPage from './pages/ManualPage'
 import StoryOrdersReportPage from './pages/StoryOrdersReportPage'
 import CompanyPage      from './pages/CompanyPage'
 import ProductsPage          from './pages/ProductsPage'
@@ -208,6 +209,9 @@ function AppShell() {
                 <Route path="/deliveries"    element={<DeliveriesPage />} />
                 <Route path="/closed-orders" element={<DeliveriesPage closed />} />
                 <Route path="/tracking"   element={<TrackingPage   />} />
+                {/* Every office rank reads the manual; the page shows each rank
+                    its own sessions (lib/manual). */}
+                <Route path="/manual"     element={<ManualPage     />} />
                 {/* The Reports group: administrators and super administrators
                     only. Gated on the ROUTE rather than inside each page — a
                     hidden menu entry is not a restriction while the address

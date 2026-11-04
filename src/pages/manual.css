@@ -1,0 +1,98 @@
+/* The Training Manual's own look, for the in-app Manual page.
+
+   The same rules as the printed manual (docs/manual-src), scoped under
+   .manual-doc so nothing here can reach the rest of the app — and drawn on a
+   white sheet whatever the app's theme, because the manual's colours, the role
+   chips and the screenshots' red markers were all chosen for paper. Millimetres
+   become pixels; fixed print widths become "at most this wide". */
+
+.manual-doc {
+  --brand:#4f46e5; --brand-soft:#eef2ff; --ink:#0f172a; --body:#334155; --muted:#64748b;
+  --line:#e2e8f0; --mark:#f43f5e; --ok:#047857; --ok-soft:#ecfdf5; --warn:#b45309; --warn-soft:#fffbeb;
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  color: var(--body); font-size: 14px; line-height: 1.55; background: #fff;
+}
+.manual-doc[dir="rtl"] { font-family: "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.65; }
+
+.manual-doc .kicker { letter-spacing: 3px; text-transform: uppercase; color: var(--brand); font-weight: 700; font-size: 11px; }
+.manual-doc h1 { font-size: 26px; color: var(--ink); margin: 6px 0 4px; line-height: 1.15; font-weight: 700; }
+.manual-doc .sub { font-size: 15px; color: var(--muted); margin: 0 0 12px; }
+
+/* One block of a session: a numbered step, a box or a table. */
+.manual-doc .m-block { margin: 0 0 22px; scroll-margin-top: 16px; position: relative; border-radius: 8px; }
+.manual-doc .m-block.m-target { animation: manual-flash 1.6s ease-out 1; }
+@keyframes manual-flash { 0% { box-shadow: 0 0 0 4px rgba(79,70,229,.35); } 100% { box-shadow: 0 0 0 4px rgba(79,70,229,0); } }
+
+.manual-doc .m-step h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 17px; color: var(--ink); font-weight: 700; }
+.manual-doc .m-step h3 .no { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff;
+  font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.manual-doc p { margin: 0 0 7px; }
+
+.manual-doc ul.do { margin: 0 0 10px; padding: 0; list-style: none; }
+.manual-doc ul.do li { margin: 0 0 6px; display: flex; gap: 8px; align-items: flex-start; }
+.manual-doc ul.do li .n, .manual-doc .n {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px;
+  border-radius: 50%; background: var(--mark); color: #fff; font-weight: 700; font-size: 11.5px; line-height: 1;
+  position: relative; top: 1px; }
+.manual-doc ul.do li .dot { flex: 0 0 auto; width: 21px; text-align: center; color: var(--muted); font-weight: 700; }
+.manual-doc b.ui { color: var(--ink); font-weight: 600; }
+
+/* Screenshots: the print width is a ceiling, never a floor — and a click opens
+   the picture full size. */
+.manual-doc img.shot { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 4px rgba(15,23,42,.18); cursor: zoom-in; }
+.manual-doc .w100 { width: 100%; } .manual-doc .w90 { width: 90%; } .manual-doc .w85 { width: 85%; } .manual-doc .w80 { width: 80%; }
+.manual-doc .w75 { width: 75%; } .manual-doc .w70 { width: 70%; } .manual-doc .w65 { width: 65%; }
+.manual-doc .center { margin-left: auto; margin-right: auto; }
+.manual-doc .cap { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: center; }
+.manual-doc .two { display: flex; gap: 22px; align-items: flex-start; }
+.manual-doc .two > .col { flex: 1 1 0; min-width: 0; }
+
+.manual-doc .box { border-radius: 8px; padding: 12px 16px; }
+.manual-doc .box h4 { margin: 0 0 6px; font-size: 14.5px; font-weight: 700; }
+.manual-doc .box p:last-child { margin-bottom: 0; }
+.manual-doc .box.info { background: var(--brand-soft); border: 1px solid #c7d2fe; } .manual-doc .box.info h4 { color: var(--brand); }
+.manual-doc .box.ok   { background: var(--ok-soft);    border: 1px solid #a7f3d0; } .manual-doc .box.ok h4   { color: var(--ok); }
+.manual-doc .box.warn { background: var(--warn-soft);  border: 1px solid #fde68a; } .manual-doc .box.warn h4 { color: var(--warn); }
+.manual-doc .box ol, .manual-doc .box ul:not(.do) { margin: 0; padding-left: 20px; }
+.manual-doc .box li { margin: 0 0 4px; }
+
+.manual-doc table.who { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.manual-doc table.who th, .manual-doc table.who td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+.manual-doc table.who th { background: var(--brand-soft); color: var(--ink); }
+.manual-doc table.who td.y { color: var(--ok); font-weight: 600; } .manual-doc table.who td.n0 { color: #94a3b8; }
+.manual-doc table.who td.sa { color: var(--warn); font-weight: 600; }
+.manual-doc table.who.compact th, .manual-doc table.who.compact td { padding: 5px 9px; }
+
+.manual-doc .chip { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .3px; padding: 1px 8px; border-radius: 10px;
+  border: 1px solid; white-space: nowrap; margin: 0 3px 3px 0; vertical-align: middle; }
+.manual-doc .chip.ad { color: #4338ca; background: #eef2ff; border-color: #c7d2fe; }
+.manual-doc .chip.sr { color: #0369a1; background: #f0f9ff; border-color: #bae6fd; }
+.manual-doc .chip.cc { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+.manual-doc .chip.su { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+
+/* A search hit inside the text. */
+.manual-doc mark.manual-hit { background: #fde047; color: inherit; border-radius: 2px; padding: 0 1px; }
+
+/* A block's "copy link" button, shown on hover. */
+.manual-doc .m-link { position: absolute; top: 2px; right: 0; opacity: 0; transition: opacity .15s; }
+.manual-doc[dir="rtl"] .m-link { right: auto; left: 0; }
+.manual-doc .m-block:hover .m-link { opacity: 1; }
+
+/* ── Arabic: right to left ─────────────────────────────────────────────────
+   No letter-spacing or capitals: spacing breaks the joins between Arabic
+   letters. English names from the screen (buttons, roles) read left to right
+   inside the Arabic. */
+.manual-doc[dir="rtl"] * { letter-spacing: 0 !important; }
+.manual-doc[dir="rtl"] .kicker { text-transform: none; }
+.manual-doc[dir="rtl"] .box ol, .manual-doc[dir="rtl"] .box ul:not(.do) { padding-left: 0; padding-right: 20px; }
+.manual-doc[dir="rtl"] table.who th, .manual-doc[dir="rtl"] table.who td { text-align: right; }
+.manual-doc[dir="rtl"] .chip { margin: 0 0 3px 3px; }
+.manual-doc[dir="rtl"] b.ui, .manual-doc[dir="rtl"] .en, .manual-doc[dir="rtl"] .chip { unicode-bidi: isolate; direction: ltr; }
+
+/* A narrow window stacks the side-by-side columns rather than squeezing them. */
+@media (max-width: 1100px) {
+  .manual-doc .two { flex-direction: column; }
+  .manual-doc .two > .col { flex: 1 1 auto !important; width: 100%; }
+  .manual-doc .two > .col img.shot { width: auto !important; }
+}

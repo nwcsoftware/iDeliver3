@@ -1,0 +1,455 @@
+
+<!-- ═════════════════════════ الجلسة 10 ═════════════════════════ -->
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 10</span></div>
+
+  <div class="kicker">الجزء C · الطلبات والتوصيل</div>
+  <h1 style="font-size:20pt">الجلسة 10 — الدفعات على الطلب</h1>
+  <p class="sub" style="margin-bottom:3mm">تسجيل المال بكلّ عملة، الحسابات الآجلة، والطلبات المجانية.</p>
+  <p style="margin:0 0 4mm"><span class="chip ad">Admin</span> <span class="chip sr">Senior</span> <span class="chip cc">Call Center</span> <span style="font-size:9pt; color:var(--muted)">كلّ من في المكتب يسجّل الدفعات.</span></p>
+
+  <div class="box info">
+    <h4>من أين تأتي الدفعة</h4>
+    <p><b>السائق</b> يحصّل على الباب ويسجّل ذلك في تطبيق السائق. عندها يُظهر الطلب <b class="en">With Driver</b> (مع السائق): المال موجود، لكنّه لا يزال في يد السائق إلى أن يسوّي مع المكتب (الجزء D، تسويات السائقين).</p>
+    <p><b>المكتب</b> يسجّل المال المدفوع له مباشرة: على المكتب، بتحويل مصرفي، عبر <span class="en">OMT</span>، بشيك… استعمل زرّ <b class="en">Record payment</b> في سطر الطلب، أو قسم <b class="en">Payments</b> في نافذة الطلب. الدفعة تخصّ <b>الطلب كلّه</b>، لا سطراً واحداً منه.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">1</span>اقرأ عمود الدفع</h3>
+    <p>كلّ طلب في <b class="en">Daily Orders</b> يُظهر وضع ماله، مع سطر بالكلمات تحت الشارة:</p>
+    <table class="who" style="margin-bottom:2mm">
+      <tr><th style="width:22%">الشارة</th><th>المعنى</th></tr>
+      <tr><td><b class="en" style="color:#dc2626">Unpaid</b></td><td>لم يُسجَّل شيء بعد. <i class="en">Money is due.</i></td></tr>
+      <tr><td><b class="en" style="color:#b45309">Partial</b></td><td>سُجّل بعض المال، لكن عملة واحدة على الأقل لا يزال عليها رصيد. <i class="en">Money partially collected.</i></td></tr>
+      <tr><td><b class="en" style="color:#0891b2">With Driver</b></td><td>حصّله السائق؛ ولم يصل إلى المكتب بعد.</td></tr>
+      <tr><td><b class="en" style="color:#0d9488">Paid</b></td><td>كلّ عملة في الطلب مدفوعة بالكامل. يتحوّل زرّ المال في السطر إلى <b>✓</b> خضراء.</td></tr>
+    </table>
+  </div>
+
+  <div class="box warn" style="margin-bottom:0">
+    <h4>حين يكون الزرّ رمادياً</h4>
+    <p>لا يمكن تسجيل دفعة على طلب <b>غير مؤكّد</b> بعد (الجلسة 12)، أو على طلب <b>مغلق</b> أو <b>ملغى</b>. أكّد الطلب أوّلاً. الطلب المغلق مقفل (الجلسة 11).</p>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 10</span></div>
+
+  <div class="step">
+    <h3><span class="no">2</span>سجّل دفعة من القائمة</h3>
+    <p>في سطر الطلب، انقر أيقونة <b>الورقة النقدية</b> (<i class="en">Record payment</i>). تُفتح نافذة <b class="en">Record Payment</b>:</p>
+    <div class="two">
+      <div class="col" style="flex:0 0 52%">
+        <img class="shot w100" src="shots12/p-record.jpg" alt="نافذة تسجيل الدفعة">
+      </div>
+      <div class="col">
+        <ul class="do">
+          <li><span class="n">1</span><span>مجموع الطلب، وما دُفع مسبقاً، وما هو <b>معلّق</b>، سطر لكلّ عملة.</span></li>
+          <li><span class="n">2</span><span><b class="en">Method</b>: <span class="en">Cash, Card, Bank Transfer, Cheque</span> أو <span class="en">Other</span>.</span></li>
+          <li><span class="n">3</span><span><b class="en">Currency</b>: عملة المال المستلَم.</span></li>
+          <li><span class="n">4</span><span><b class="en">Amount</b>: المبلغ المستلَم.</span></li>
+          <li><span class="n">5</span><span><b class="en">Date</b>: تاريخ الاستلام. يبدأ بتاريخ اليوم.</span></li>
+          <li><span class="n">6</span><span>لأيّ طريقة غير النقد: <b class="en">Paid through</b> (المصرف، <span class="en">OMT</span>، <span class="en">Western Union</span>…) و<b class="en">Reference</b> (رقم التحويل أو الشيك).</span></li>
+        </ul>
+        <p>انقر <b class="ui">Record Payment</b>. تتغيّر الشارة في السطر فوراً.</p>
+        <p style="margin:0">لا يمكن أن يزيد المبلغ أبداً عمّا بقي معلّقاً بتلك العملة. ترفض النافذة، وتذكر أقصى ما يمكنك إدخاله، كما في الصورة.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">3</span>الدفعات في نافذة الطلب، عملة بعملة</h3>
+    <p>افتح الطلب <b>بالقلم</b>. قسم <b class="en">Payments</b> يدرج كلّ دفعة سُجّلت حتى الآن؛ و<b class="ui">+ Add Payment</b> يضيف أخرى.</p>
+    <img class="shot w100" src="shots12/p-multi.jpg" alt="قسم الدفعات لطلب بعملتين">
+    <ul class="do" style="margin-top:2mm">
+      <li><span class="n">1</span><span>سطر دفعة: دفعة بالدولار بتحويل مصرفي عبر <span class="en">OMT</span>، مع مرجعها. و<b>سلّة المهملات</b> في آخره تزيل سطراً كُتب خطأً.</span></li>
+      <li><span class="n">2</span><span><b class="en">Payment summary</b> فيه سطر لكلّ عملة. هذا الطلب عليه دولارات للتوصيل وليرات لخدمة نسخ مفاتيح. الدولار مسدّد والليرة لا، فالطلب <b class="en">Partial</b>.</span></li>
+    </ul>
+    <p style="margin:0">الدولارات لا تسدّد الليرات أبداً. كلّ عملة تُحصَّل بمالها الخاص، والبرنامج لا يحوّل عملة إلى أخرى أبداً.</p>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 10</span></div>
+
+  <div class="step">
+    <h3><span class="no">4</span>الحسابات الآجلة: يجوز أن يُغلق الطلب دون دفع</h3>
+    <p>الطلب المحتسب على <b>حساب آجل</b> لا يُحصَّل على الباب. يُقيَّد على حساب الزبون، ويُسوّى لاحقاً في <b class="en">Credit Accounts Settlements</b> (الجزء D).</p>
+    <img class="shot w100" src="shots12/p-credit.jpg" alt="طلب محتسب على حساب آجل">
+    <ul class="do" style="margin-top:2mm">
+      <li><span class="n">1</span><span><b class="en">Account number</b> يسمّي الحساب وطبيعته (<span class="en">Credit</span>) وحدّه.</span></li>
+      <li><span class="n">2</span><span><b class="en">Credit account — billed to the account, may close unpaid</b>، وكم بقي متاحاً من الحدّ. في القائمة، يحمل هذا الطلب أيقونة <b>بطاقة</b> وردية بجانب اسم الزبون.</span></li>
+    </ul>
+    <p style="margin:0">يمكن أن يُغلق الطلب دون دفع، ما دام الحساب ضمن حدّه ولم تنتهِ صلاحيته. وإن تجاوزه، يصير السطر أحمر ويُرفض الإغلاق حتى يُسوّى الحساب.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">5</span>الطلبات المجانية: ما الذي يبقى يُحصَّل</h3>
+    <p>حين يُعلَّم <b class="en">It is a free order</b> (الجلسة 8، الخطوة 10)، تُسقط رسومنا الخاصة: الأصناف والخدمات وأجرة التوصيل والضريبة. ويبقى أمران <b>يُحصَّلان</b>، لأنّ المال ليس لنا لنتنازل عنه:</p>
+    <ul class="do">
+      <li><span class="dot">•</span><span><b>فواتير المتاجر</b> المدفوعة من الصندوق النثري: صرفنا ذلك المال عن الزبون.</span></li>
+      <li><span class="dot">•</span><span><b>طرود الشركاء</b> غير المدفوعة مباشرة للشريك: ذلك المال دَين للشريك.</span></li>
+    </ul>
+    <p style="margin:0">لذلك قد يُظهر الطلب المجاني <b class="en">Unpaid</b>. سجّل تلك المبالغ كالمعتاد. وحين لا يبقى شيء للتحصيل، يكون الطلب <span class="en">Paid</span> بصفر ويُغلق دون دفعة.</p>
+  </div>
+
+  <div class="box ok" style="margin-bottom:0">
+    <h4>عادات جيّدة مع المال</h4>
+    <ul>
+      <li>سجّل الدفعة في يوم وصولها، بتاريخها الحقيقي. فالتحصيل اليومي وصندوق الكاشير يقرآن التاريخ.</li>
+      <li>أعطِ دائماً المرجع للتحويل أو الشيك. به يُتتبَّع المال لاحقاً.</li>
+      <li>لا تسجّل أبداً مالاً يحمله السائق كأنّه في المكتب. يصل إلى المكتب عبر تسوية السائق.</li>
+      <li>يستطيع الـ <span class="en">Super Admin</span> تفعيل قاعدة لا يغيّر فيها الدفعة أو يحذفها إلّا من سجّلها.</li>
+    </ul>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<!-- ═════════════════════════ الجلسة 11 ═════════════════════════ -->
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 11</span></div>
+
+  <div class="kicker">الجزء C · الطلبات والتوصيل</div>
+  <h1 style="font-size:20pt">الجلسة 11 — الحالات والإغلاق والإلغاء</h1>
+  <p class="sub" style="margin-bottom:3mm">كيف يتقدّم الطلب، وكيف ينتهي، وكيف يُلغى.</p>
+  <p style="margin:0 0 4mm"><span class="chip ad">Admin</span> <span class="chip sr">Senior</span> <span class="chip cc">Call Center</span> <span style="font-size:9pt; color:var(--muted)">الإغلاق والإلغاء متاحان للجميع. تغيير الحالة يدوياً وإعادة الفتح وإعادة التفعيل للـ <span class="en">Admin</span> فقط.</span></p>
+
+  <div class="step">
+    <h3><span class="no">1</span>حالتان تتقدّمان معاً</h3>
+    <table class="who" style="margin-bottom:3mm">
+      <tr><th style="width:24%">حالة الطلب</th><th style="width:30%">حالة التوصيل</th><th>ما الذي يحدث</th></tr>
+      <tr><td><b class="en">Scheduled</b></td><td><span class="en">Awaiting Pickup</span></td><td>أُخذ، وينتظر السائق.</td></tr>
+      <tr><td><b class="en">In Progress</b></td><td><span class="en">Picked Up</span> ← <span class="en">In Transit</span></td><td>البضاعة مع السائق وهو في الطريق.</td></tr>
+      <tr><td><b class="en">Completed</b></td><td><span class="en">Delivered</span></td><td>سُلّم إلى المستلِم.</td></tr>
+    </table>
+    <p>السائق يقدّم الحالتين من تطبيق السائق مع سير التوصيل. لا يحتاج أحد في المكتب إلى لمسهما.</p>
+    <div class="two">
+      <div class="col" style="flex:0 0 46%">
+        <img class="shot w100" src="shots12/c-status.jpg" alt="تغيير حالة الطلب من القائمة">
+      </div>
+      <div class="col">
+        <p><span class="chip ad">Admin</span> لتصحيح خطأ، ينقر الـ <span class="en">Admin</span> <span class="n">1</span> <b>شارة الحالة</b> في السطر و<span class="n">2</span> يختار الصحيحة. وتتبعها حالة التوصيل: <span class="en">Completed</span> تجعلها <b class="en">Delivered</b>، و<span class="en">In Progress</span> تجعلها <b class="en">In Transit</b>، و<span class="en">Scheduled</span> تجعلها <b class="en">Awaiting Pickup</b>.</p>
+        <p style="margin:0">لمستخدمي <span class="en">Senior Call Center</span> و<span class="en">Call Center</span> الشارة للعرض فقط. وفي نافذة الطلب تكون الخانتان رماديّتين مع <i class="en">"Set automatically — only an admin can change it."</i></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">2</span>ماذا يفعل إغلاق الطلب</h3>
+    <p>الإغلاق نهاية حياة الطلب. <b>يقفله</b>، فلا يمكن تغيير أيّ شيء فيه. يُحتسب ماله في أرقام اليوم، وتغادر البضاعة الرفّ (الجلسة 13)، ويُقيَّد للشريك ثمن طروده. يغادر الطلب المغلق <b class="en">Daily Orders</b> وينتقل إلى <b class="en">Closed Orders</b> (الجلسة 12).</p>
+    <table class="who">
+      <tr><th style="width:30%">يُحتسب الطلب على</th><th>يمكن إغلاقه حين</th></tr>
+      <tr><td><b>حساب نقدي</b></td><td>حالة الطلب <b class="en">Completed</b>، وحالة التوصيل <b class="en">Delivered</b>، و<b>مدفوع بالكامل</b> بكلّ عملة.</td></tr>
+      <tr><td><b>حساب آجل</b></td><td><span class="en">Completed</span> و<span class="en">Delivered</span>. يجوز ألّا يكون مدفوعاً، ما دام الحساب ضمن حدّه ولم تنتهِ صلاحيته.</td></tr>
+    </table>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 11</span></div>
+
+  <div class="step">
+    <h3><span class="no">3</span>أغلقه: من القائمة أو من الطلب</h3>
+    <div class="two">
+      <div class="col" style="flex:0 0 44%">
+        <img class="shot w100" src="shots12/c-close-row.jpg" alt="طلب مدفوع جاهز للإغلاق">
+        <p class="cap">طلب سُلّم، ومدفوع بالكامل.</p>
+      </div>
+      <div class="col">
+        <ul class="do">
+          <li><span class="n">1</span><span>علامة <b>✓</b> الخضراء تحلّ محلّ زرّ المال: لم يبقَ شيء للتحصيل.</span></li>
+          <li><span class="n">2</span><span><b>القفل</b> يغلق الطلب بنقرة واحدة. يبقى رمادياً حتى يستوفي الطلب الشروط؛ أشِر إليه ويقول البرنامج ما الذي ينقص.</span></li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin:3mm 0 2mm">داخل نافذة الطلب، الأمر نفسه هو زرّ <b class="en">Mark Closed</b> في أسفل اليسار:</p>
+    <img class="shot w100" src="shots12/c-markclosed.jpg" alt="Mark Closed في نافذة الطلب">
+    <ul class="do" style="margin-top:2mm">
+      <li><span class="n">1</span><span><b class="ui">Mark Closed</b> يحفظ الطلب ويغلقه. وما دام رمادياً، فالإشارة إليه تُدرج الشروط التي لا تزال ناقصة.</span></li>
+      <li><span class="n">2</span><span><b class="ui">Save Changes</b> يحفظ دون إغلاق.</span></li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">4</span>“هذا الطلب لم ينتهِ”</h3>
+    <div class="two">
+      <div class="col" style="flex:0 0 50%">
+        <img class="shot w100" src="shots12/c-notfinished.jpg" alt="الطلب لم ينتهِ">
+      </div>
+      <div class="col">
+        <p>إن استوفى الطلب الشروط لكن بقي فيه ما يبدو غير منتهٍ، يسأل البرنامج قبل الإغلاق. هنا لم يُسنَد أيّ سائق أبداً. ومن الأسباب الأخرى: حالة غير <span class="en">Completed</span>، أو رصيد لا يزال للتحصيل.</p>
+        <p><b class="ui">Go back</b> وأصلحه. هذا هو الجواب الصحيح في أغلب الأحيان.</p>
+        <p style="margin:0"><b class="ui">Close it anyway</b> يغلقه، ويكتب ملاحظة على الطلب باسمك والوقت والأسباب. كلّ من يقرأ الطلب لاحقاً يرى من أغلقه باكراً، ولماذا.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 11</span></div>
+
+  <div class="step">
+    <h3><span class="no">5</span>إعادة فتح طلب مغلق <span class="chip ad">Admin</span></h3>
+    <p>افتح الطلب من <b class="en">Closed Orders</b>. ما يظهر أسفل النافذة يتوقّف على من أنت:</p>
+    <img class="shot w100" src="shots12/c-reopen.jpg" alt="إعادة الفتح، كما يراها الـ Admin">
+    <p class="cap">الـ <span class="en">Admin</span>، ضمن مهلة إعادة الفتح: <span class="n">1</span> <b class="en">Reopen</b> يفكّ قفل الطلب ليمكن تصحيحه.</p>
+    <img class="shot w100" src="shots12/c-reopen-senior.jpg" alt="مغلق، كما يراه مستخدم Senior Call Center" style="margin-top:2mm">
+    <p class="cap"><span class="en">Senior Call Center</span> و<span class="en">Call Center</span>: يبقى الطلب <b class="en">Closed by …</b>، ويمكن قراءته دون تغييره.</p>
+    <ul class="do" style="margin-top:2mm">
+      <li><span class="dot">•</span><span>لا يستطيع الـ <span class="en">Admin</span> إعادة فتح طلب إلّا خلال عدد من <b>الأيام بعد إغلاقه</b>. يحدّد الـ <span class="en">Super Admin</span> هذا العدد في <span class="en">App Settings</span>. وعند 0، لا يعيد الفتح إلّا الـ <span class="en">Super Admin</span>. وبعد المهلة، الإشارة إلى القفل تقول اطلب من الـ <span class="en">Super Admin</span>.</span></li>
+      <li><span class="dot">•</span><span>حفظ طلب أُعيد فتحه وغيّرته يُظهر <b class="en">"This order was already counted"</b>. يُدرج ما يُربكه التغيير: صندوق الكاشير والتحصيل اليومي لذلك اليوم، والمخزون الذي خرج من الرفّ، وما يُستحقّ لشريك، وغير ذلك. اقرأه قبل الحفظ.</span></li>
+      <li><span class="dot">•</span><span>أغلق الطلب مجدّداً حين ينتهي التصحيح.</span></li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">6</span>إلغاء طلب</h3>
+    <div class="two">
+      <div class="col" style="flex:0 0 46%">
+        <img class="shot w100" src="shots12/c-cancel.jpg" alt="تعطيل الطلب">
+      </div>
+      <div class="col">
+        <p>زرّ <b>التشغيل</b> في آخر السطر يلغي الطلب. تُدرج نافذة أوّلاً كلّ ما في الطلب سيُ<b>حذف</b>: الطرود والخدمات والأصناف وفواتير المتاجر والدفعات. وتصير أجرة التوصيل 0.</p>
+        <p>اذكر <b>سبباً</b>. سيسأل الزبون ماذا حدث، والسبب هو الجواب.</p>
+        <p><b class="ui">Keep order</b> يتركه كما هو. <b class="ui">Deactivate &amp; delete</b> يلغيه.</p>
+        <p style="margin:0">الطلب المغلق لا يمكن إلغاؤه.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="box warn" style="margin-bottom:0">
+    <h4>الإلغاء لا يمكن التراجع عنه</h4>
+    <p>الأسطر المحذوفة تذهب نهائياً. وحتى لو أُعيد الطلب، يعود <b>فارغاً</b>. إن كان التاريخ أو السائق فقط خطأً، عدّل الطلب بدل إلغائه.</p>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 11</span></div>
+
+  <div class="step">
+    <h3><span class="no">7</span>صفحة الطلبات الملغاة</h3>
+    <p><b class="ui">Menu</b> ← <b class="ui">Orders &amp; Delivery</b> ← <b class="ui">Cancelled Orders</b>. الطلب الملغى لا يُحتسب في شيء: لا كشف ولا تسوية ولا تقرير ولا مجموع يتضمّنه. وهذه الصفحة هي القائمة الوحيدة لها.</p>
+    <img class="shot w100" src="shots12/c-cancelled-crop.jpg" alt="صفحة الطلبات الملغاة">
+    <p class="cap">ابحث برقم الطلب أو الزبون أو العنوان أو السبب؛ وصفِّ بالتاريخ وبمن ألغاه (المكتب أو تطبيق الزبائن).</p>
+    <div class="two" style="margin-top:3mm">
+      <div class="col" style="flex:0 0 50%">
+        <img class="shot w100" src="shots12/c-reactivate.jpg" alt="إعادة تفعيل طلب ملغى">
+      </div>
+      <div class="col">
+        <p><span class="chip ad">Admin</span> <span class="n">1</span> <b>السهم</b> في آخر السطر يعيد طلباً أُلغي خطأً. يعود <b class="en">pending</b> (معلّقاً) ويجب تأكيده مجدّداً؛ ومن ثمّ يُحتسب مجدّداً.</p>
+        <p style="margin:0">كما تحذّر النافذة، طروده وخدماته وفواتيره ودفعاته <b>لا</b> تُستعاد. املأه مجدّداً قبل أن يخرج السائق.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="box info" style="margin-bottom:0">
+    <h4>الإلغاء ليس حذفاً</h4>
+    <p>الطلب الملغى يحتفظ برقمه وزبونه وسببه، ليمكن شرحه لاحقاً. أمّا حذف الطلب فيزيله تماماً. وتلك أداة للـ <span class="en">Admin</span> في صفحتها الخاصة (<b class="en">Administration → Delete Order</b>)، محفوظة للطلبات التي ما كان يجب أن توجد، كالطلب المكرّر.</p>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<!-- ═════════════════════════ الجلسة 12 ═════════════════════════ -->
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 12</span></div>
+
+  <div class="kicker">الجزء C · الطلبات والتوصيل</div>
+  <h1 style="font-size:20pt">الجلسة 12 — قائمة الطلبات والتتبّع</h1>
+  <p class="sub" style="margin-bottom:3mm">الطلبات اليومية، مرشّحاتها وإجراءاتها السريعة، الطلبات المغلقة والخريطة المباشرة.</p>
+  <p style="margin:0 0 4mm"><span class="chip ad">Admin</span> <span class="chip sr">Senior</span> <span class="chip cc">Call Center</span></p>
+
+  <div class="step">
+    <h3><span class="no">1</span>صفحة الطلبات اليومية</h3>
+    <p>في الشريط الأيسر، انقر <b class="ui">Orders</b>. يُدرج كلّ طلب مفتوح، سطراً لكلّ طلب. الطلبات المغلقة ليست في هذه الصفحة؛ تنتقل إلى <b class="en">Closed Orders</b> (الخطوة 11).</p>
+    <img class="shot w100" src="shots12/q-list-crop.jpg" alt="الطلبات اليومية">
+  </div>
+
+  <div class="step">
+    <h3><span class="no">2</span>الشريط في الأعلى</h3>
+    <img class="shot w100" src="shots12/q-toolbar.jpg" alt="شريط أدوات الطلبات اليومية">
+    <ul class="do" style="margin-top:2mm">
+      <li><span class="n">1</span><span><b>البحث</b>: رقم طلب؛ اسم المستلِم أو هاتفه أو واتسابه؛ عنوان؛ رقم حساب؛ اسم الزبون أو رمزه أو هاتفه.</span></li>
+      <li><span class="n">2</span><span><b class="en">Filters</b> يفتح المرشّحات (الخطوة 7). الرقم يعدّ المرشّحات المستعملة.</span></li>
+      <li><span class="n">3</span><span><b>الدبّوس</b> يُبقي المرشّحات مفتوحة.</span></li>
+      <li><span class="n">4</span><span><b class="en">Check orders</b> يبحث عن الأخطاء (الخطوة 8). الرقم هو عدد ما وجده.</span></li>
+      <li><span class="n">5</span><span><b class="en">Add Ad</b>: طلب إعلان (الجلسة 9). <span class="n">6</span> <b class="en">Add Order</b>: طلب توصيل (الجلسة 8).</span></li>
+    </ul>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 12</span></div>
+
+  <div class="step">
+    <h3><span class="no">3</span>قراءة السطر</h3>
+    <img class="shot w100" src="shots12/q-row-a.jpg" alt="سطر، النصف الأيسر">
+    <img class="shot w75" src="shots12/q-row-b.jpg" alt="السطر نفسه، النصف الأيمن" style="margin-top:2mm">
+    <ul class="do" style="margin-top:2mm">
+      <li><span class="n">1</span><span><b>رقم الطلب</b>. انقره لنسخه، للصقه في رسالة.</span></li>
+      <li><span class="n">2</span><span><b class="en">Confirmed</b> أو <b class="en">Not confirmed</b> (الخطوة 6).</span></li>
+      <li><span class="n">3</span><span><b>البطاقة</b> الوردية: يُحتسب على حساب آجل (الجلسة 10). وتحت الاسم: رقم الحساب ورمز الزبون.</span></li>
+      <li><span class="n">4</span><span><b>الشاحنة</b> تُسند السائق أو تغيّره (الخطوة 6). تُقفل بعد أن يستلم السائق الطلب.</span></li>
+      <li><span class="n">5</span><span><b>أجرة التوصيل</b>. انقرها لتغيير الأجرة دون فتح الطلب.</span></li>
+      <li><span class="n">6</span><span><b>حالة الطلب</b>، وتحتها حالة التوصيل (الجلسة 11).</span></li>
+      <li><span class="n">7</span><span><b>حالة الدفع</b>، وتحتها التحصيل بالكلمات (الجلسة 10).</span></li>
+    </ul>
+    <p style="margin:0">وبينها: التاريخ والأوقات المجدولة، والمستلِم مع <i class="en">From</i> و<i class="en">To</i>، والملاحظات.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">4</span>الأزرار في آخر السطر</h3>
+    <div class="two">
+      <div class="col" style="flex:0 0 44%">
+        <img class="shot w100" src="shots12/q-actions.jpg" alt="أزرار السطر">
+      </div>
+      <div class="col">
+        <ul class="do">
+          <li><span class="n">1</span><span><b>العلَم</b>: علامة يراها الجميع، لطلب يجب العودة إليه. مرشّح <span class="en">Flagged</span> يجدها.</span></li>
+          <li><span class="n">2</span><span><b class="en">Record payment</b> (الجلسة 10).</span></li>
+          <li><span class="n">3</span><span><b>العين</b>: تفاصيل الطلب في لوحة جانبية (الخطوة 10).</span></li>
+          <li><span class="n">4</span><span><b>القلم</b>: فتح نافذة الطلب.</span></li>
+          <li><span class="n">5</span><span><b>القفل</b>: إغلاق الطلب (الجلسة 11).</span></li>
+          <li><span class="n">6</span><span><b>التشغيل</b>: إلغاء الطلب (الجلسة 11).</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">5</span>لون السطر</h3>
+    <table class="who">
+      <tr><th style="width:30%">نصّ السطر</th><th>لأنّ</th></tr>
+      <tr><td><b style="color:#c026d3">وردي</b></td><td>لم يُؤكَّد بعد. وإن بقي غير مؤكّد طويلاً، تبدأ شارته بالوميض.</td></tr>
+      <tr><td><b style="color:#dc2626">خلفية حمراء</b></td><td>بقيت دقائق على وقت الاستلام، أو مضى.</td></tr>
+      <tr><td><b style="color:#e8735f">سَلَموني</b></td><td>متأخّر: تجاوز وقت توصيله اليوم ولم يكتمل.</td></tr>
+      <tr><td><b style="color:#4f46e5">أزرق</b></td><td>قيد التنفيذ، في الوقت.</td></tr>
+    </table>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 12</span></div>
+
+  <div class="step">
+    <h3><span class="no">6</span>تأكيد الطلب، وإسناد سائق بسرعة</h3>
+    <p>الطلبات التي تأخذها في المكتب تُؤكَّد عند حفظها. أمّا الطلبات التي يضعها <b>شريك أو مورّد</b> من بوابته، أو زبون في التطبيق، فتصل <b class="en">Not confirmed</b>. لا يمكن فعل شيء بها (الأجرة، الحالة، الدفع) حتى يؤكّدها المكتب.</p>
+    <div class="two">
+      <div class="col">
+        <img class="shot w100" src="shots12/q-confirm.jpg" alt="تأكيد طلب">
+        <p class="cap">انقر <b class="en">Not confirmed</b>، ثمّ <span class="n">1</span> <b class="en">Confirmed</b>. المصافحة بجانب الرقم تدلّ على أنّه أتى من شريك.</p>
+      </div>
+      <div class="col" style="flex:0 0 40%">
+        <img class="shot w100" src="shots12/q-driver.jpg" alt="إسناد سائق من القائمة">
+        <p class="cap"><span class="n">1</span> الشاحنة تفتح <span class="n">2</span> قائمة السائقين، مع بحث. إسناد سائق يؤكّد الطلب أيضاً.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">7</span>المرشّحات</h3>
+    <img class="shot w100" src="shots12/q-filters.jpg" alt="المرشّحات">
+    <ul class="do" style="margin-top:2mm">
+      <li><span class="n">1</span><span><b class="en">Confirmed / Unconfirmed</b>.</span></li>
+      <li><span class="n">2</span><span><b>حالة الطلب</b>: <span class="en">Scheduled, In Progress, Completed, Cancelled</span>.</span></li>
+      <li><span class="n">3</span><span><b>الدفع</b>: <span class="en">Unpaid, Partial, With Driver, Paid</span>.</span></li>
+      <li><span class="n">4</span><span><b class="en">Flagged / Unflagged</b>.</span></li>
+      <li><span class="n">5</span><span><b class="en">Driver</b> و<b class="en">Customer</b> (علّم واحداً أو عدّة أو الكلّ)، <b class="en">Customer type</b> (طلبات الحسابات الآجلة أو النقدية، الشركاء، المورّدون)، <b class="en">Order source</b> و<b class="en">Order type</b>.</span></li>
+      <li><span class="n">6</span><span><b class="en">Today</b>، أو مدى <b class="en">Scheduled date</b>. و<b class="ui">Clear</b> يزيل كلّ المرشّحات.</span></li>
+    </ul>
+    <p style="margin:0">تُفتح الصفحة على طلبات اليوم. لإيجاد طلب مفتوح أقدم، غيّر التاريخ. تُحمّل القائمة نحو أسبوع إلى الوراء عند الدخول، لذا قد يستغرق البحث الأبعد لحظة.</p>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 12</span></div>
+
+  <div class="step">
+    <h3><span class="no">8</span>فحص الطلبات</h3>
+    <img class="shot w90" src="shots12/q-check.jpg" alt="فحص الطلبات اليومية">
+    <p style="margin-top:2mm">زرّ <b class="en">Check orders</b> يقرأ الطلبات الظاهرة على الشاشة ويُدرج ما يبدو خطأً منها، كلّاً مع تحذيره، مثلاً:</p>
+    <ul class="do">
+      <li><span class="dot">•</span><span>المجموع لا يطابق الدفعات، بعملة أو بأخرى، كما هنا.</span></li>
+      <li><span class="dot">•</span><span>لم تُسجَّل دفعة، والوقت المجدول قد مضى.</span></li>
+      <li><span class="dot">•</span><span><span class="en">Completed</span> لكن غير <span class="en">Delivered</span>؛ أو أُغلق وفيه شيء لا يزال ناقصاً.</span></li>
+      <li><span class="dot">•</span><span>مبلغ يبدو مكتوباً بالعملة الخطأ: مبلغ صغير جداً بالليرة، أو كبير جداً بالدولار.</span></li>
+    </ul>
+    <p style="margin:0">انقر رقم طلب للانتقال إليه. شغّل الفحص قبل نهاية كلّ نوبة عمل.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">9</span>شريط المجاميع</h3>
+    <img class="shot w100" src="shots12/q-totals.jpg" alt="شريط المجاميع">
+    <p style="margin-top:2mm">في أسفل الصفحة: عدد الطلبات المدرجة، ثمّ لكلّ عملة <b class="en">Orders net amount</b> (صافي الطلبات)، و<b class="en">Total collections</b> (مجموع التحصيل، من السائقين وفي المكتب، ناقص الصندوق النثري المدفوع للمتاجر) و<b class="en">Pending balance</b> (الرصيد المعلّق). والزرّ في أقصى اليسار يفتح <b class="en">Totals breakdown</b> الكامل، سطراً بسطر. الطلبات الملغاة لا تُحتسب أبداً.</p>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 12</span></div>
+
+  <div class="step">
+    <h3><span class="no">10</span>الطلب بلمحة</h3>
+    <div class="two">
+      <div class="col" style="flex:0 0 34%">
+        <img class="shot w100" src="shots12/q-view-crop.jpg" alt="لوحة تفاصيل الطلب">
+      </div>
+      <div class="col">
+        <p><b>العين</b> في السطر تفتح الطلب على اليمين، دون فتح النافذة. تُظهر الزبون، والمستلِم مع <span class="en">From</span> و<span class="en">To</span>، والموعد وحالة التوصيل، والسائق. وتحتها: الأصناف والطرود والدفعات المحصّلة.</p>
+        <p>وفي الأسفل، <b class="en">Delivery fees &amp; payments</b> يجمع الطلب سطراً بسطر ويُظهر من حصّل ماذا، بما في ذلك ما لا يزال على السائق تسليمه.</p>
+        <p><b>الدبّوس</b> يُبقي اللوحة مفتوحة أثناء عملك في القائمة. و<b>×</b> يغلقها.</p>
+        <p style="margin:0">إنّها أسرع طريقة لإجابة زبون على الهاتف: نقرة واحدة، ولا يمكن تغيير شيء خطأً.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3><span class="no">11</span>الطلبات المغلقة</h3>
+    <p><b class="ui">Menu</b> ← <b class="ui">Orders &amp; Delivery</b> ← <b class="ui">Closed Orders</b>. القائمة نفسها، للطلبات المغلقة فقط، مجمّعة بالأسبوع. تُفتح على هذا الأسبوع؛ استعمل المرشّحات للأقدم.</p>
+    <img class="shot w100" src="shots12/q-closed-crop.jpg" alt="الطلبات المغلقة">
+    <p class="cap">الطلب المغلق يُظهر <b class="en">Closed by …</b> تحت رقمه. القلم يفتحه للقراءة فقط؛ ويجوز للـ <span class="en">Admin</span> إعادة فتحه (الجلسة 11).</p>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>
+
+<section class="page">
+  <div class="run"><span><b>iDeliver III</b> · دليل تدريب المسؤولين</span><span>الجزء C · الجلسة 12</span></div>
+
+  <div class="step">
+    <h3><span class="no">12</span>تتبّع السائقين</h3>
+    <p>في الشريط الأيسر، انقر <b class="ui">Tracking</b> (أيقونة الدبّوس).</p>
+    <img class="shot w100" src="shots12/q-tracking-crop.jpg" alt="التتبّع المباشر">
+    <ul class="do" style="margin-top:2mm">
+      <li><span class="dot">•</span><span><b class="en">Active Drivers</b>، على اليسار: كلّ سائق متاح أو في مهمّة، مع مركبته. السائق في توصيل يُظهر وجهته ورقم الطلب. وأسفل القائمة يعدّ الطلبات قيد النقل.</span></li>
+      <li><span class="dot">•</span><span>على <b>الخريطة</b>، كلّ سائق دائرة بالأحرف الأولى من اسمه. الأزرق يعني أنّ هاتفه أبلغ عن موقع خلال آخر 10 دقائق. والرمادي يعني أنّه آخر موقع معروف فقط.</span></li>
+      <li><span class="dot">•</span><span>انقر <b>دائرة</b> لترى اسم السائق وحالته وهاتفه ومنذ متى رُئي. وانقر <b>سائقاً في القائمة</b>: تنتقل الخريطة إليه، وتُفتح تفاصيله في أسفل اليسار، مع طلباته النشطة.</span></li>
+      <li><span class="dot">•</span><span>لا يظهر السائق إلّا بعد أن يفتح <b>تطبيق السائق</b> ويسمح بموقعه. السائق الذي لا موقع له ببساطة ليس على الخريطة.</span></li>
+    </ul>
+  </div>
+
+  <div class="box ok" style="margin-bottom:0">
+    <h4>تدريب الجلسة 12</h4>
+    <p>أعطِ كلّ متدرّب خمسة أسئلة يجيب عنها من القائمة وحدها: أيّ الطلبات متأخّرة، وأيّها غير مؤكّدة، وأيّها مع سائق معيّن، وأيّها غير مدفوعة على حساب نقدي، وكم المعلّق اليوم بكلّ عملة.</p>
+  </div>
+
+  <div class="foot"><span>iDeliver III v3.00.021 · تشرين الأول 2026</span><span class="pg"></span></div>
+</section>

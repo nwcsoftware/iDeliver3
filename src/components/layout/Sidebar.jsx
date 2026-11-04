@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Package, PackageCheck, MapPin, BarChart3,
   Building2, Tag, ChevronLeft, ChevronRight, FileText, Receipt, Car,
   ChevronDown, BookUser, Building, UserCheck, Handshake, Settings, UserCog, BookText, Menu, X, ClipboardList, RotateCcw, HandCoins, Trash2, Wallet, PackageX, Megaphone, MessageSquare, CreditCard, ShieldCheck, Store, Truck, CalendarRange, Boxes, Banknote, Tags, Image as ImageIcon, ClipboardPen, AppWindow, Ban,
-  ArrowRightLeft, Palette, Trophy, UserX, TrendingUp, Scale, Globe, Film, Archive,
+  ArrowRightLeft, Palette, Trophy, UserX, TrendingUp, Scale, Globe, Film, Archive, BookOpen,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
@@ -33,10 +33,11 @@ export const pinnedNav = [
   { to: '/tracking',         icon: MapPin,          label: 'Tracking'  },
 ]
 
-/* The foot of the bar, above NX: two screens reached from anywhere without
-   opening a menu — your own colours, and (admin and super admin) the
-   settings that apply to everyone. */
+/* The foot of the bar, above NX: screens reached from anywhere without
+   opening a menu — the training manual, your own colours, and (admin and super
+   admin) the settings that apply to everyone. */
 export const railBottomNav = [
+  { to: '/manual',              icon: BookOpen, label: 'Training Manual' },
   { to: '/settings/appearance', icon: Palette,  label: 'Appearance' },
   { to: '/settings/app',        icon: Settings, label: 'App Settings', strictAdminOnly: true },
 ]
