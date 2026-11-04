@@ -7,9 +7,14 @@ import { ymd, periodRange } from './reportPeriods'
    glance, each with how many and what they were worth, per currency.
 
      Credit accounts   closed orders billed to a credit account — how many
+     Cash accounts     closed orders billed to a cash account — how many
      Ads               Story orders — how many customers placed them
      Partners          delivery orders placed by a partner — how many
      Retails           our own goods sold, item by item — how many units
+
+   Cash accounts and Credit accounts split every counted order between them, by
+   the account it bills to (the order's own stamp — never the customer's flag),
+   so those two lines together are the whole window.
 
    Four decisions are worth reading before trusting a figure here.
 
@@ -136,6 +141,7 @@ export function currencyColumns(lines) {
  */
 export function buildSummaryReport({ orders = [], items = [], hiddenIds = new Set(), from, to }) {
   const credit   = { orders: 0, money: {} }
+  const cash     = { orders: 0, money: {} }
   const ads      = { orders: 0, customers: new Set(), money: {} }
   const partners = { orders: 0, money: {} }
   let counted = 0, freeSkipped = 0, openSkipped = 0
@@ -154,6 +160,7 @@ export function buildSummaryReport({ orders = [], items = [], hiddenIds = new Se
     const money = orderTotalsByCurrency(o)
 
     if (isCreditOrder(o)) { credit.orders++; addMoney(credit.money, money) }
+    else                  { cash.orders++;   addMoney(cash.money, money) }
 
     if (isStoryOrder(o)) {
       ads.orders++
@@ -196,6 +203,8 @@ export function buildSummaryReport({ orders = [], items = [], hiddenIds = new Se
   const lines = [
     { key: 'credit',   kind: 'line', label: 'Credit accounts', what: 'Orders billed to a credit account',
       qty: credit.orders, unit: credit.orders === 1 ? 'order' : 'orders', money: credit.money },
+    { key: 'cash',     kind: 'line', label: 'Cash accounts', what: 'Orders billed to a cash account',
+      qty: cash.orders, unit: cash.orders === 1 ? 'order' : 'orders', money: cash.money },
     { key: 'ads',      kind: 'line', label: 'Ads', what: 'Customers who placed ads (Story orders)',
       qty: ads.customers.size, unit: ads.customers.size === 1 ? 'customer' : 'customers', money: ads.money,
       sub: `${ads.orders.toLocaleString()} Story order${ads.orders === 1 ? '' : 's'}` },
