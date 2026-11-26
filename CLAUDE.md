@@ -99,7 +99,11 @@ What that means when building:
   The super admin's **Status report (PDF)** in that section is every
   subscription from the super admin's side — owed, paid, pending, free —
   built by `lib/subscriptionReport` (one calculation; the PDF only draws it)
-  and refused when any record cannot be read in full.
+  and refused when any record cannot be read in full. The **Seats invoice
+  (PDF)** beside it is the office- and driver-seat part of that same report
+  (`lib/seatInvoice`). **A seat is a year's charge once taken** (26 Nov):
+  a deactivated holder keeps the row; a deleted one is copied to
+  `seat_charges_cancelled` by trigger (fix177) and still counted.
 - **Subscriptions & seats (fix163)** — a subscription belongs to a LOGIN, and the
   login's ROLE decides it: partner logins need a partner seat, supplier logins a
   supplier plan (a partner adding supplier pays; a free partner seat never covers

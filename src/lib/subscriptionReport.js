@@ -1,5 +1,5 @@
 import { supabase, fetchAllRows } from './supabase'
-import { subscriptionStatus, isFreeSeatRow, isTrialSubscription, todayStr } from './subscriptions'
+import { subscriptionStatus, isFreeSeatRow, isTrialSubscription, todayStr, contactLabel } from './subscriptions'
 import { isPartnerSubscription } from './subscriptionAccounts'
 import { SEAT_BY_ROLE } from './billing'
 import { fetchSeatSettings } from './seatSettings'
@@ -27,6 +27,12 @@ import { fetchSoftwareSubscriptions, paymentSummary } from './softwareSubscripti
    is paid (or free) is history: counted, not listed. Nothing is dropped
    silently — a row that fits no kind is listed under "Other".
 
+   A SEAT IS A YEAR'S CHARGE (rule of 26 Nov 2026): once taken it is owed for
+   its whole year, whatever happens to the account. A deactivated login or
+   driver keeps its row and stays on the bill; a DELETED one would take its row
+   with it, so fix177 keeps a copy (seat_charges_cancelled) and it is counted
+   here exactly like a row still standing.
+
    Money is per currency and never added across currencies. An unknown amount
    is counted as unknown, never as zero. */
 
@@ -42,8 +48,29 @@ export const KIND_LABEL = {
   other:    'Other',
 }
 
+/* A seat charge whose login or driver was deleted (fix177), in the shape of
+   the subscription row it was — so the same rules count it. Its payment is
+   the one recorded since (the copy in `sub` is as it stood when deleted). */
+export function cancelledSeatRow(a) {
+  return {
+    ...a.sub, id: a.id, contact: null,
+    is_hidden: a.is_hidden, is_paid: a.is_paid, paid_at: a.paid_at, payment_reference: a.payment_reference,
+    cancelled: { at: a.cancelled_at, kind: a.kind, name: a.holder_name, role: a.holder_role },
+  }
+}
+
+/* Who a seat is for, and whether they are still there: active, deactivated
+   (the charge stands), or deleted (the charge stands — fix177). */
+export function seatHolder(r, loginById = new Map()) {
+  if (r.cancelled) return { name: r.cancelled.name || '—', role: r.cancelled.role || null, state: 'deleted' }
+  if (r.contact) return { name: contactLabel(r.contact), role: 'driver', state: r.contact.is_active === false ? 'deactivated' : 'active' }
+  const u = loginById.get(r.user_account_id)
+  return { name: u ? `@${u.username}` : '—', role: u?.role ?? null, state: !u ? 'deleted' : u.status === 'active' ? 'active' : 'deactivated' }
+}
+
 /* Which kind a subscription row is. */
 export function kindOf(r, loginById = new Map()) {
+  if (r?.cancelled) return r.cancelled.kind
   const types = r?.contact?.contact_types?.length ? r.contact.contact_types : [r?.contact?.contact_type].filter(Boolean)
   if (types.includes('driver')) return 'driver'
   if (!r?.contact_id && r?.user_account_id && OFFICE_ROLES.includes(loginById.get(r.user_account_id)?.role)) return 'office'
@@ -93,14 +120,22 @@ function addMoney(bag, l) {
 
 /* Everything the report shows, from the raw records. Pure: the PDF and the
    tests both read it. */
-export function buildSubscriptionReport({ subs: allSubs = [], users: allUsers = [], drivers: allDrivers = [], seats, software = [], today = todayStr() }) {
-  // Hidden (test) logins, contacts and subscriptions are not in the report (fix176).
+export function buildSubscriptionReport({ subs: liveSubs = [], cancelled = [], users: allUsers = [], drivers: allDrivers = [], seats, software = [], today = todayStr() }) {
+  const allSubs = [...liveSubs, ...cancelled.map(cancelledSeatRow)]
+  // Hidden (test) logins, contacts and subscriptions are not in the report
+  // (fix176) — nor a seat on a hidden login, which would otherwise land in
+  // "Other" for want of the login it belongs to.
   const hiddenContacts = new Set([...allDrivers.filter(d => d.is_hidden).map(d => d.id)])
-  const subs = allSubs.filter(r => !r.is_hidden && !r.contact?.is_hidden && !hiddenContacts.has(r.contact_id))
+  const hiddenLogins = new Set(allUsers.filter(u => u.is_hidden).map(u => u.id))
+  const subs = allSubs.filter(r => !r.is_hidden && !r.contact?.is_hidden && !hiddenContacts.has(r.contact_id) && !hiddenLogins.has(r.user_account_id))
   const users = allUsers.filter(u => !u.is_hidden)
   const drivers = allDrivers.filter(d => !d.is_hidden)
   const loginById = new Map(users.map(u => [u.id, u]))
-  const lines = subs.map(r => lineOf(r, kindOf(r, loginById), today))
+  const lines = subs.map(r => {
+    const l = lineOf(r, kindOf(r, loginById), today)
+    if (l.kind === 'office' || l.kind === 'driver') l.holder = seatHolder(r, loginById)
+    return l
+  })
   const kinds = {}
   for (const k of ['partner', 'supplier', 'office', 'driver', 'other']) {
     const all = lines.filter(l => l.kind === k)
@@ -142,14 +177,16 @@ export function buildSubscriptionReport({ subs: allSubs = [], users: allUsers = 
     const holders = active.filter(u => SEAT_BY_ROLE[u.role] === family)
     const included = seats?.[family]?.included ?? 0
     const beyond = Math.max(0, holders.length - included)
-    const charged = kinds.office.listed.filter(l => SEAT_BY_ROLE[loginById.get(l.row.user_account_id)?.role] === family && !l.ended).length
+    // Charges on seats still held — the ones "beyond" is counting. A charge
+    // that outlived its holder is owed, but it is not a seat in use.
+    const charged = kinds.office.listed.filter(l => SEAT_BY_ROLE[l.holder?.role] === family && l.holder?.state === 'active' && !l.ended).length
     return { family, label: family === 'admin' ? 'Administrators' : 'Call centre & Senior Call Center',
              active: holders.length, included, beyond, charged, rate: seats?.[family]?.extraRate, currency: seats?.[family]?.currency || 'USD' }
   })
   const activeDrivers = drivers.filter(d => d.is_active !== false).length
   const driverIncluded = seats?.driver?.included ?? 0
   const driverUse = { active: activeDrivers, included: driverIncluded, beyond: Math.max(0, activeDrivers - driverIncluded),
-    charged: kinds.driver.listed.filter(l => !l.ended).length, rate: seats?.driver?.extraRate, currency: seats?.driver?.currency || 'USD' }
+    charged: kinds.driver.listed.filter(l => !l.ended && l.holder?.state === 'active').length, rate: seats?.driver?.extraRate, currency: seats?.driver?.currency || 'USD' }
 
   // Software: the yearly fee for the current period, paid when a confirmed
   // payment covers to the end of it.
@@ -176,7 +213,7 @@ const LOGIN_COLS = 'id, username, role, status, contact_id, created_at'
 
 /* Read every record the report needs, whole (paged past PostgREST's 1000). */
 export async function loadSubscriptionReport({ companyId = null } = {}) {
-  const [subsQ, usersQ, driversQ, seatsQ, floorsQ, swQ] = await Promise.all([
+  const [subsQ, usersQ, driversQ, seatsQ, floorsQ, swQ, cancelledQ] = await Promise.all([
     fetchAllRows(() => {
       let q = supabase.from('subscriptions')
         .select('*, contact:contacts!contact_id(*)')
@@ -191,12 +228,27 @@ export async function loadSubscriptionReport({ companyId = null } = {}) {
     fetchSeatSettings(),
     fetchPriceFloors(),
     fetchSoftwareSubscriptions(companyId),
+    loadCancelledSeats(companyId),
   ])
-  const error = subsQ.error?.message || usersQ.error?.message || driversQ.error?.message || swQ.error || null
-  const partial = !!(subsQ.partial || usersQ.partial || driversQ.partial)
+  const error = subsQ.error?.message || usersQ.error?.message || driversQ.error?.message || swQ.error || cancelledQ.error || null
+  const partial = !!(subsQ.partial || usersQ.partial || driversQ.partial || cancelledQ.partial)
   const report = buildSubscriptionReport({
-    subs: subsQ.data ?? [], users: usersQ.data ?? [], drivers: driversQ.data ?? [],
+    subs: subsQ.data ?? [], cancelled: cancelledQ.rows, users: usersQ.data ?? [], drivers: driversQ.data ?? [],
     seats: seatsQ.seats, software: (swQ.rows ?? []).filter(x => x.is_active !== false && x.billing_cycle === 'annual'),
   })
   return { report, floors: floorsQ.floors, seats: seatsQ.seats, users: usersQ.data ?? [], error, partial }
+}
+
+/* The seat charges kept when their login or driver was deleted (fix177).
+   Before fix177 the table does not exist, and there is nothing to keep yet:
+   that alone is not an error. Anything else is — a report without them would
+   understate what is owed. */
+export async function loadCancelledSeats(companyId = null) {
+  const r = await fetchAllRows(() => {
+    let q = supabase.from('seat_charges_cancelled').select('*').order('id')
+    if (companyId) q = q.eq('company_id', companyId)
+    return q
+  })
+  if (r.error && /seat_charges_cancelled|schema cache|does not exist/i.test(r.error.message || '')) return { rows: [], error: null, partial: false, missing: true }
+  return { rows: r.data ?? [], error: r.error?.message || null, partial: !!r.partial, missing: false }
 }

@@ -19,6 +19,7 @@ const moneyLines = (bag, key) => {
   const parts = Object.entries(bag || {}).map(([c, m]) => fmt(m[key], c))
   return parts.length ? parts.join('\n') : '—'
 }
+export const HOLDER_NOTE = { deactivated: 'Deactivated — year still owed', deleted: 'Deleted — year still owed' }
 const STATE_WORD = { free: 'Free', paid: 'Paid', pending: 'Pending', unknown: 'Amount not recorded' }
 const stateColor = (t) => (/^(Paid|Settled)/.test(t) ? GREEN : /^Pending/.test(t) ? AMBER : /not recorded/.test(t) ? RED : MUTED)
 
@@ -128,6 +129,8 @@ export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', log
   const settled = (l) => (l.state === 'paid' ? `Paid ${ymd(l.row.vendor_settled_at || l.row.paid_at)}${(l.row.vendor_reference || l.row.payment_reference) ? `\n${l.row.vendor_reference || l.row.payment_reference}` : ''}`
     : STATE_WORD[l.state])
   const who = (l) => contactLabel(l.row.contact) + (loginName(l.row) ? `\n@${loginName(l.row)}` : '')
+  // A seat's holder, and — when they are gone — that the year is still owed.
+  const seatWho = (l) => (l.holder?.name || '?') + (HOLDER_NOTE[l.holder?.state] ? `\n${HOLDER_NOTE[l.holder.state]}` : '')
 
   section(KIND_LABEL.software, ['Software', 'Period', 'Yearly fee', 'Status'],
     rep.software.lines.map(s => [s.name, `${s.start || '?'}\nto ${s.end || '?'}`, fmt(s.owed, s.owedCurrency),
@@ -147,11 +150,11 @@ export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', log
     { 0: { cellWidth: 62, fontStyle: 'bold' }, 4: { halign: 'right' } }, [5])
 
   section(KIND_LABEL.office, ['Login', 'Period', 'Seat', 'Amount', 'Status'],
-    ordered(K.office.listed).map(l => [`@${loginName(l.row) || '?'}`, period(l.row), l.row.description || 'Seat', fmt(l.owed, l.owedCurrency), settled(l)]),
+    ordered(K.office.listed).map(l => [seatWho(l), period(l.row), l.row.description || 'Seat', fmt(l.owed, l.owedCurrency), settled(l)]),
     { 3: { halign: 'right' } }, [4])
 
   section(KIND_LABEL.driver, ['Driver', 'Period', 'Seat', 'Amount', 'Status'],
-    ordered(K.driver.listed).map(l => [contactLabel(l.row.contact), period(l.row), l.row.description || 'Seat', fmt(l.owed, l.owedCurrency), settled(l)]),
+    ordered(K.driver.listed).map(l => [seatWho(l), period(l.row), l.row.description || 'Seat', fmt(l.owed, l.owedCurrency), settled(l)]),
     { 3: { halign: 'right' } }, [4])
 
   section(KIND_LABEL.other, ['Contact / login', 'Period', 'Description', 'Amount', 'Status'],

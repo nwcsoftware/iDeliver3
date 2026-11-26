@@ -2,15 +2,18 @@ import React, { useEffect, useState } from 'react'
 import { Settings, Bell, Save, CheckCircle2, Clock, Database, Lock, ArrowRightLeft, CalendarRange, BadgeDollarSign, FileDown, Loader } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
-import { isStrictAdmin } from '../lib/roles'
+import { isStrictAdmin, roleLabel } from '../lib/roles'
 import { DEFAULT_CURRENCY_LIMITS } from '../lib/currencyCheck'
 import { PERIODS, DEFAULT_PERIOD, periodByKey, periodRange } from '../lib/currencyCheckPeriod'
 import { fetchPriceFloors, setPriceFloor, setSalePrice, salePrice, planPrice, fmtFloor, fmtPerPeriod, DEFAULT_FLOORS } from '../lib/subscriptionPrices'
 import { fetchSeatSettings, setSeat } from '../lib/seatSettings'
 import { SEATS, SUPPLIER_SUBSCRIPTION } from '../lib/billing'
 import { TRIAL_DAYS } from '../lib/subscriptions'
-import { loadSubscriptionReport } from '../lib/subscriptionReport'
+import { loadSubscriptionReport, loadCancelledSeats } from '../lib/subscriptionReport'
 import { downloadSubscriptionReportPdf } from '../lib/subscriptionReportPdf'
+import { seatInvoiceOf } from '../lib/seatInvoice'
+import { downloadSeatInvoicePdf } from '../lib/seatInvoicePdf'
+import { supabase } from '../lib/supabase'
 import { fetchSoftwareSubscriptions, saveSoftwareSubscription, paymentSummary } from '../lib/softwareSubscriptions'
 
 /* General application settings. Currently holds the order-confirmation reminder
@@ -125,6 +128,58 @@ export default function AppSettingsPage() {
     } finally {
       setReportBusy(false)
     }
+  }
+
+  /* THE SEATS INVOICE (super admin): application users and drivers beyond the
+     free seats, on one invoice to the office. The seat part of the same report
+     above — refused on the same terms. */
+  const [seatBusy, setSeatBusy] = useState(false)
+  const [seatNote, setSeatNote] = useState('')
+  async function exportSeatInvoice() {
+    setSeatBusy(true); setReportMsg(''); setSeatNote('')
+    try {
+      const { report, error, partial } = await loadSubscriptionReport({ companyId: COMPANY_ID })
+      if (error || partial) { setReportMsg(`The invoice was not made: ${error || 'some records could not be read in full'}. Try again.`); return }
+      // The client's name for "Bill to". A missing companies row costs the
+      // invoice a name, not the invoice.
+      let company = ''
+      try { company = (await supabase.from('companies').select('name').limit(1).maybeSingle()).data?.name || '' } catch { /* default name */ }
+      const who = `${currentUser?.first_name ?? ''} ${currentUser?.last_name ?? ''}`.trim() || currentUser?.username || ''
+      const inv = seatInvoiceOf(report)
+      await downloadSeatInvoicePdf(inv, { company, generatedBy: who })
+      // For the super admin's eyes, not the client's: seats in use with no
+      // charge to put on the invoice.
+      const missing = inv.allowances.filter(a => a.missing)
+      if (missing.length) {
+        setSeatNote(`Not on the invoice: ${missing.map(a => `${a.label.toLowerCase()} — ${a.missing} seat${a.missing > 1 ? 's' : ''} beyond the free ones with no charge on record`).join('; ')}.`)
+      }
+    } catch (e) {
+      setReportMsg(`The invoice was not made: ${e?.message || e}`)
+    } finally {
+      setSeatBusy(false)
+    }
+  }
+
+  /* Seats whose login or driver was deleted (fix177). Still owed for their
+     year, and on no other page — so this is where the super admin records
+     that one was paid, or hides a test account's. */
+  const [cancelledSeats, setCancelledSeats] = useState([])
+  const [cancelMsg, setCancelMsg] = useState('')
+  const reloadCancelled = () => loadCancelledSeats(COMPANY_ID).then(r => { if (!r.error) setCancelledSeats(r.rows) })
+  useEffect(() => { if (isSuperAdmin) reloadCancelled() }, [isSuperAdmin, COMPANY_ID]) // eslint-disable-line react-hooks/exhaustive-deps
+  async function updateCancelledSeat(row, change) {
+    setCancelMsg('')
+    let reference = null
+    if (change.paid === true) {
+      reference = window.prompt(`Payment reference for ${row.holder_name || 'this seat'} (optional):`, '')
+      if (reference === null) return
+    }
+    const { error } = await supabase.rpc('super_admin_update_cancelled_seat', {
+      p_actor_id: currentUser?.user_id, p_id: row.id,
+      p_paid: change.paid ?? null, p_reference: reference, p_hidden: change.hidden ?? null,
+    })
+    if (error) setCancelMsg(`Not saved: ${error.message}`)
+    reloadCancelled()
   }
 
   /* One row's changes, saved together — each through its own guarded function. */
@@ -527,8 +582,16 @@ export default function AppSettingsPage() {
                         {reportBusy ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />} Status report (PDF)
                       </button>
                     )}
+                    {isSuperAdmin && (
+                      <button type="button" onClick={exportSeatInvoice} disabled={seatBusy}
+                        title="Application users and drivers beyond the free seats — one invoice, paid and pending"
+                        className="btn-primary px-3 py-1.5 text-xs disabled:opacity-50">
+                        {seatBusy ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />} Seats invoice (PDF)
+                      </button>
+                    )}
                   </div>
                   {reportMsg && <p className="text-[11px] text-rose-300 mt-1">{reportMsg}</p>}
+                  {seatNote && <p className="text-[11px] text-amber-300 mt-1">{seatNote}</p>}
                   <p className="text-xs text-slate-500 mt-0.5">
                     Every subscription price in one place. The <span className="text-slate-300">super admin&rsquo;s price</span> is
                     what the office owes the super admin; for partners, the <span className="text-slate-300">selling price</span> is
@@ -637,6 +700,46 @@ export default function AppSettingsPage() {
                 Changing a price applies to subscriptions opened from then on; existing ones keep what they were opened at.
                 Software payments and renewals are recorded on Software Subscriptions.
               </p>
+
+              {isSuperAdmin && cancelledSeats.length > 0 && (
+                <div className="rounded-lg border border-surface-border p-3 space-y-2">
+                  <p className="text-xs text-slate-300 font-medium">Seats of deleted accounts and drivers</p>
+                  <p className="text-[11px] text-slate-500">
+                    A seat is charged for its whole year, so these stay on the seats invoice until paid.
+                  </p>
+                  {cancelMsg && <p className="text-[11px] text-rose-300">{cancelMsg}</p>}
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <tbody>
+                        {cancelledSeats.map(row => (
+                          <tr key={row.id} className={`border-t border-surface-border ${row.is_hidden ? 'opacity-50' : ''}`}>
+                            <td className="px-2 py-1.5 text-slate-200">
+                              {row.holder_name || '—'}{row.is_hidden && <span className="ml-1 text-[10px] text-slate-500">(hidden)</span>}
+                            </td>
+                            <td className="px-2 py-1.5 text-slate-400">{roleLabel(row.holder_role)}</td>
+                            <td className="px-2 py-1.5 text-slate-400">{row.sub?.start_date} to {row.sub?.end_date}</td>
+                            <td className="px-2 py-1.5 text-slate-300 text-right">{row.sub?.amount ?? '—'} {row.sub?.currency}</td>
+                            <td className={`px-2 py-1.5 ${row.is_paid ? 'text-emerald-300' : 'text-amber-300'}`}>
+                              {row.is_paid ? `Paid${row.payment_reference ? ` · ${row.payment_reference}` : ''}` : 'Pending'}
+                            </td>
+                            <td className="px-2 py-1.5 text-right whitespace-nowrap">
+                              <button type="button" className="btn-ghost px-2 py-1 text-[11px]"
+                                onClick={() => updateCancelledSeat(row, { paid: !row.is_paid })}>
+                                {row.is_paid ? 'Mark unpaid' : 'Mark paid'}
+                              </button>
+                              <button type="button" className="btn-ghost px-2 py-1 text-[11px] ml-1"
+                                title="A test account's seat: left out of every total and the invoice"
+                                onClick={() => updateCancelledSeat(row, { hidden: !row.is_hidden })}>
+                                {row.is_hidden ? 'Unhide' : 'Hide'}
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </div>
           )
         })()}
