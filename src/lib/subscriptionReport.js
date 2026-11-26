@@ -43,8 +43,8 @@ export const KIND_LABEL = {
   software: 'Software — yearly fee',
   partner:  'Partners',
   supplier: 'Suppliers',
-  office:   'Office seats',
-  driver:   'Driver seats',
+  office:   'Application users — seats',
+  driver:   'Drivers — seats',
   other:    'Other',
 }
 
@@ -188,6 +188,45 @@ export function buildSubscriptionReport({ subs: liveSubs = [], cancelled = [], u
   const driverUse = { active: activeDrivers, included: driverIncluded, beyond: Math.max(0, activeDrivers - driverIncluded),
     charged: kinds.driver.listed.filter(l => !l.ended && l.holder?.state === 'active').length, rate: seats?.driver?.extraRate, currency: seats?.driver?.currency || 'USD' }
 
+  /* THE SEAT ROSTER — every seat, not only the charged ones: each active
+     application user and driver, free (inside the package) or charged (paid
+     or pending), and every charge whose holder has since been deactivated or
+     deleted. A holder beyond the free seats with no charge on record is said
+     so — never shown as free: the free seats are only `included` many. Which
+     uncharged holders are the free ones is a matter of who came first. */
+  const byAge = (a, b) => String(a.created_at || '').localeCompare(String(b.created_at || ''))
+  const rosterOf = (family, holders, lines, keyOf, nameOf, roleOf) => {
+    const included = family === 'driver' ? driverIncluded : (seats?.[family]?.included ?? 0)
+    const chargedIds = new Set(lines.filter(l => !l.ended).map(keyOf))
+    const out = lines.map(l => ({
+      name: l.holder?.name || '—', role: l.holder?.role || roleOf(null), holderState: l.holder?.state || 'active',
+      state: l.state, amount: l.owed, currency: l.owedCurrency, start: l.row.start_date, end: l.row.end_date,
+      seat: l.row.description || 'Seat', paidAt: l.row.paid_at, reference: l.row.payment_reference,
+    }))
+    let free = 0
+    for (const h of holders.filter(h => !chargedIds.has(h.id)).sort(byAge)) {
+      const isFree = free < included
+      if (isFree) free += 1
+      out.push({ name: nameOf(h), role: roleOf(h), holderState: 'active', state: isFree ? 'free' : 'missing',
+                 amount: isFree ? 0 : null, currency: seats?.[family]?.currency || 'USD', start: null, end: null,
+                 seat: isFree ? 'Included in the package' : 'Beyond the free seats — no charge on record' })
+    }
+    const order = { pending: 0, unknown: 1, missing: 2, paid: 3, free: 4 }
+    return out.sort((a, b) => (order[a.state] - order[b.state]) || a.name.localeCompare(b.name))
+  }
+  const officeLines = (family) => kinds.office.listed.filter(l => SEAT_BY_ROLE[l.holder?.role] === family)
+  const roster = {
+    office: ['admin', 'call_center'].flatMap(family => rosterOf(family,
+      active.filter(u => SEAT_BY_ROLE[u.role] === family), officeLines(family),
+      l => l.row.user_account_id, u => `@${u.username}`, u => u?.role ?? null)),
+    driver: rosterOf('driver', drivers.filter(d => d.is_active !== false), kinds.driver.listed,
+      l => l.row.contact_id, d => contactLabel(d), () => 'driver'),
+  }
+  for (const k of ['office', 'driver']) {
+    const list = roster[k]
+    roster[k + 'Counts'] = Object.fromEntries(['free', 'paid', 'pending', 'unknown', 'missing'].map(s => [s, list.filter(x => x.state === s).length]))
+  }
+
   // Software: the yearly fee for the current period, paid when a confirmed
   // payment covers to the end of it.
   const sw = software.map(rec => {
@@ -205,7 +244,7 @@ export function buildSubscriptionReport({ subs: liveSubs = [], cancelled = [], u
   fold(swMoney)
   for (const k of ['partner', 'supplier', 'office', 'driver', 'other']) fold(kinds[k].money)
 
-  return { today, kinds, software: { lines: sw, money: swMoney }, seatUse, driverUse, total }
+  return { today, kinds, software: { lines: sw, money: swMoney }, seatUse, driverUse, roster, total }
 }
 
 // Never '*' on user_accounts: it also holds the password hashes.

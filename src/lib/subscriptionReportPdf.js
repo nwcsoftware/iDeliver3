@@ -4,6 +4,7 @@ import { loadNxcoreLogo, drawLetterhead, drawFooters, drawPreparedBlock, PDF_COL
 import { contactLabel, TRIAL_DAYS } from './subscriptions'
 import { ACCOUNT_STATUS, accountStatus } from './subscriptionAccounts'
 import { KIND_LABEL } from './subscriptionReport'
+import { roleLabel } from './roles'
 
 /* SUBSCRIPTIONS — STATUS REPORT, the super admin's final account of every
    subscription (lib/subscriptionReport builds the figures; this only draws
@@ -20,8 +21,9 @@ const moneyLines = (bag, key) => {
   return parts.length ? parts.join('\n') : '—'
 }
 export const HOLDER_NOTE = { deactivated: 'Deactivated — year still owed', deleted: 'Deleted — year still owed' }
+const SEAT_WORD = { free: 'Free', pending: 'Pending', unknown: 'Amount not recorded', missing: 'No charge on record' }
 const STATE_WORD = { free: 'Free', paid: 'Paid', pending: 'Pending', unknown: 'Amount not recorded' }
-const stateColor = (t) => (/^(Paid|Settled)/.test(t) ? GREEN : /^Pending/.test(t) ? AMBER : /not recorded/.test(t) ? RED : MUTED)
+const stateColor = (t) => (/^(Paid|Settled)/.test(t) ? GREEN : /^Pending/.test(t) ? AMBER : /not recorded|No charge/.test(t) ? RED : MUTED)
 
 export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', loginName = () => '' } = {}) {
   const logo = await loadNxcoreLogo()
@@ -65,8 +67,15 @@ export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', log
   const ov = [
     ['Software — yearly fee', rep.software.lines.length, 0, rep.software.lines.filter(l => l.state === 'paid').length,
      rep.software.lines.filter(l => l.state === 'pending').length, moneyLines(rep.software.money, 'owed'), moneyLines(rep.software.money, 'paid'), moneyLines(rep.software.money, 'pending')],
-    ...kindsShown.map(k => [K[k].label, K[k].count, K[k].free, K[k].paid, K[k].pending + (K[k].unknown ? ` (+${K[k].unknown} not recorded)` : ''),
-      moneyLines(K[k].money, 'owed'), moneyLines(K[k].money, 'paid'), moneyLines(K[k].money, 'pending')]),
+    ...kindsShown.map(k => {
+      // Seats are counted from the roster — every seat, free ones included;
+      // the money is the charges either way.
+      const R = (k === 'office' || k === 'driver') ? rep.roster?.[`${k}Counts`] : null
+      const n = R ? { count: rep.roster[k].length, free: R.free, paid: R.paid, pending: R.pending, unknown: R.unknown } : K[k]
+      return [K[k].label, n.count, n.free, n.paid,
+        n.pending + (n.unknown ? ` (+${n.unknown} not recorded)` : '') + (R?.missing ? ` (+${R.missing} no charge)` : ''),
+        moneyLines(K[k].money, 'owed'), moneyLines(K[k].money, 'paid'), moneyLines(K[k].money, 'pending')]
+    }),
   ]
   autoTable(doc, {
     startY: y, margin: { left: M, right: M, bottom: 18 }, theme: 'plain',
@@ -129,8 +138,6 @@ export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', log
   const settled = (l) => (l.state === 'paid' ? `Paid ${ymd(l.row.vendor_settled_at || l.row.paid_at)}${(l.row.vendor_reference || l.row.payment_reference) ? `\n${l.row.vendor_reference || l.row.payment_reference}` : ''}`
     : STATE_WORD[l.state])
   const who = (l) => contactLabel(l.row.contact) + (loginName(l.row) ? `\n@${loginName(l.row)}` : '')
-  // A seat's holder, and — when they are gone — that the year is still owed.
-  const seatWho = (l) => (l.holder?.name || '?') + (HOLDER_NOTE[l.holder?.state] ? `\n${HOLDER_NOTE[l.holder.state]}` : '')
 
   section(KIND_LABEL.software, ['Software', 'Period', 'Yearly fee', 'Status'],
     rep.software.lines.map(s => [s.name, `${s.start || '?'}\nto ${s.end || '?'}`, fmt(s.owed, s.owedCurrency),
@@ -149,13 +156,22 @@ export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', log
       fmt(l.owed, l.owedCurrency), settled(l)]),
     { 0: { cellWidth: 62, fontStyle: 'bold' }, 4: { halign: 'right' } }, [5])
 
-  section(KIND_LABEL.office, ['Login', 'Period', 'Seat', 'Amount', 'Status'],
-    ordered(K.office.listed).map(l => [seatWho(l), period(l.row), l.row.description || 'Seat', fmt(l.owed, l.owedCurrency), settled(l)]),
-    { 3: { halign: 'right' } }, [4])
-
-  section(KIND_LABEL.driver, ['Driver', 'Period', 'Seat', 'Amount', 'Status'],
-    ordered(K.driver.listed).map(l => [seatWho(l), period(l.row), l.row.description || 'Seat', fmt(l.owed, l.owedCurrency), settled(l)]),
-    { 3: { halign: 'right' } }, [4])
+  /* Seats: every application user and every driver — free inside the
+     package, or charged and paid or pending (the roster, lib/subscriptionReport).
+     Hidden test accounts are not in it. */
+  const seatRow = (x) => [
+    x.name + (HOLDER_NOTE[x.holderState] ? `
+${HOLDER_NOTE[x.holderState]}` : ''),
+    roleLabel(x.role), x.seat,
+    x.start ? `${x.start}
+to ${x.end || '?'}` : '—',
+    x.state === 'free' ? '—' : x.amount == null ? (x.state === 'missing' ? '—' : 'not recorded') : fmt(x.amount, x.currency),
+    x.state === 'paid' ? `Paid ${ymd(x.paidAt)}${x.reference ? `
+${x.reference}` : ''}` : SEAT_WORD[x.state],
+  ]
+  const seatCols = { 0: { cellWidth: 70, fontStyle: 'bold' }, 1: { cellWidth: 36 }, 4: { halign: 'right' } }
+  section(KIND_LABEL.office, ['User', 'Role', 'Seat', 'Period', 'Amount', 'Status'], (rep.roster?.office || []).map(seatRow), seatCols, [5])
+  section(KIND_LABEL.driver, ['Driver', 'Role', 'Seat', 'Period', 'Amount', 'Status'], (rep.roster?.driver || []).map(seatRow), seatCols, [5])
 
   section(KIND_LABEL.other, ['Contact / login', 'Period', 'Description', 'Amount', 'Status'],
     ordered(K.other.listed).map(l => [l.row.contact ? contactLabel(l.row.contact) : `@${loginName(l.row) || '?'}`, period(l.row), l.row.description || '—',
