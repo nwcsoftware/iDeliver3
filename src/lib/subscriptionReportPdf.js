@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import { autoTable } from 'jspdf-autotable'
-import { loadNxcoreLogo, drawLetterhead, drawFooters, drawPreparedBlock, PDF_COLORS } from './nxcoreLetterhead'
+import { loadNxcoreLogo, drawLetterhead, drawFooters, drawPreparedBlock, PDF_COLORS, ISSUER } from './nxcoreLetterhead'
 import { contactLabel, TRIAL_DAYS } from './subscriptions'
 import { ACCOUNT_STATUS, accountStatus } from './subscriptionAccounts'
 import { KIND_LABEL } from './subscriptionReport'
@@ -34,7 +34,7 @@ export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', log
 
   let y = drawLetterhead(doc, { logo, title: 'Subscriptions — status report', subtitle: `Every subscription · ${docNo}`, margin: M })
 
-  // ── left: as of / prepared by; right: what is owed to the super admin ─────
+  // ── left: as of / prepared by; right: what is owed to _NXCORE ────────────
   const topY = y
   drawPreparedBlock(doc, { x: M, y, asOf: rep.today, preparedBy: generatedBy })
   const boxW = 120, boxX = W - M - boxW
@@ -43,7 +43,7 @@ export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', log
   doc.setFillColor(...SOFT); doc.rect(boxX, topY - 4, boxW, panelH, 'F')
   let py = topY + 1
   doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(...MUTED)
-  doc.text('OWED TO THE SUPER ADMIN — ALL SUBSCRIPTIONS', boxX + 4, py)
+  doc.text(`OWED TO ${ISSUER} — ALL SUBSCRIPTIONS`, boxX + 4, py)
   py += 6
   if (!cur.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text('Nothing owed.', boxX + 4, py) }
   for (const c of cur) {
@@ -73,7 +73,7 @@ export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', log
     styles: { fontSize: 8, cellPadding: { top: 1.8, bottom: 1.8, left: 2, right: 2 }, textColor: INK, valign: 'middle' },
     headStyles: { fillColor: SOFT, textColor: MUTED, fontStyle: 'bold', fontSize: 7 },
     footStyles: { fillColor: [255, 255, 255], textColor: INK, fontStyle: 'bold' },
-    head: [['Kind', 'Subscriptions', 'Free', 'Paid', 'Pending', 'Owed to the super admin', 'Paid', 'Pending']],
+    head: [['Kind', 'Subscriptions', 'Free', 'Paid', 'Pending', `Owed to ${ISSUER}`, 'Paid', 'Pending']],
     body: ov,
     foot: [['Total', '', '', '', '', moneyLines(rep.total, 'owed'), moneyLines(rep.total, 'paid'), moneyLines(rep.total, 'pending')]],
     columnStyles: { 0: { cellWidth: 60, fontStyle: 'bold' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' },
@@ -137,7 +137,7 @@ export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', log
       s.state === 'paid' ? `Paid to ${s.paidThrough}` : `Pending${s.paidThrough ? ` (paid to ${s.paidThrough})` : ''}`]),
     { 0: { cellWidth: 110 }, 2: { halign: 'right' } }, [3])
 
-  section(KIND_LABEL.partner, ['Partner', 'Period', 'Access', 'Sold at', 'Partner paid the office', 'Owed to the super admin', 'Status'],
+  section(KIND_LABEL.partner, ['Partner', 'Period', 'Access', 'Sold at', 'Partner paid the office', `Owed to ${ISSUER}`, 'Status'],
     ordered(K.partner.listed).map(l => [who(l), period(l.row), isFree(l) ? 'Free seat' : access(l),
       l.sold == null ? '—' : fmt(l.sold, l.soldCurrency),
       l.sold == null ? '—' : l.partnerPaid ? `Paid ${ymd(l.row.paid_at)}` : 'Pending',
@@ -162,7 +162,7 @@ export async function downloadSubscriptionReportPdf(rep, { generatedBy = '', log
       fmt(l.owed, l.owedCurrency), settled(l)]),
     { 3: { halign: 'right' } }, [4])
 
-  drawFooters(doc, { reference: `${docNo} · owed to the super admin, per currency, never combined`, margin: M })
+  drawFooters(doc, { reference: `${docNo} · owed to ${ISSUER}, per currency, never combined`, margin: M })
   doc.save(`subscriptions-status-${rep.today}.pdf`)
 }
 

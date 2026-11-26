@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import { autoTable } from 'jspdf-autotable'
-import { loadNxcoreLogo, drawLetterhead, drawFooters, drawPreparedBlock, PDF_COLORS } from './nxcoreLetterhead'
+import { loadNxcoreLogo, drawLetterhead, drawFooters, drawPreparedBlock, PDF_COLORS, ISSUER } from './nxcoreLetterhead'
 import { contactLabel, todayStr } from './subscriptions'
 import { accountOf, accountTotals, ACCOUNT_STATUS, fmtAccount } from './subscriptionAccounts'
 
@@ -45,7 +45,7 @@ export async function downloadSubscriptionAccountsPdf(rows, { loginName = () => 
   let py = topY + 1
   doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(...MUTED)
   doc.text('CHARGED TO PARTNERS', cols[0], py)
-  doc.text('OWED TO THE SUPER ADMIN', cols[1], py)
+  doc.text(`OWED TO ${ISSUER}`, cols[1], py)
   doc.text('OFFICE MARGIN', cols[2], py)
   py += 5.5
   if (!currencies.length) {
@@ -84,7 +84,7 @@ export async function downloadSubscriptionAccountsPdf(rows, { loginName = () => 
     theme: 'plain',
     styles: { fontSize: 7.8, cellPadding: { top: 1.7, bottom: 1.7, left: 1.8, right: 1.8 }, textColor: INK, valign: 'middle' },
     headStyles: { fillColor: SOFT, textColor: MUTED, fontStyle: 'bold', fontSize: 6.8 },
-    head: [['Partner', 'Period', 'Status', 'Price', 'Partner payment', 'Owed to super admin', 'Settlement', 'Margin']],
+    head: [['Partner', 'Period', 'Status', 'Price', 'Partner payment', `Owed to ${ISSUER}`, 'Settlement', 'Margin']],
     body: rows.map(r => {
       const a = accountOf(r, today)
       const login = loginName(r)
