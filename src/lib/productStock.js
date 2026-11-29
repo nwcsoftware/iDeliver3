@@ -170,13 +170,22 @@ export function stockFigures(product, bucket) {
    Left out: a deleted line, a line whose order no longer exists (deleted), and
    cancelled and failed orders — the same orders syncOrderStock never posts,
    because their goods never went out. */
+const lineCounts = (l) => {
+  const o = l?.order
+  if (!o || !l.product_id || l.is_deleted) return false
+  const status = String(o.status ?? '').trim().toLowerCase()
+  return status !== 'cancelled' && status !== 'failed'
+}
+
+/* The lines that make up On order — on open orders, by the same rule — for the
+   product history's "In progress" rows. */
+export const openOrderLines = (lines = []) => lines.filter(l => lineCounts(l) && l.order.isclosed !== true)
+
 export function orderedQuantities(lines = []) {
   const map = new Map()
   for (const l of lines) {
-    const o = l?.order
-    if (!o || !l.product_id || l.is_deleted) continue
-    const status = String(o.status ?? '').trim().toLowerCase()
-    if (status === 'cancelled' || status === 'failed') continue
+    if (!lineCounts(l)) continue
+    const o = l.order
     const q = num(l.quantity)
     const b = map.get(l.product_id) || { onOrder: 0, outByOrders: 0 }
     if (o.isclosed !== true) b.onOrder = round2(b.onOrder + q)

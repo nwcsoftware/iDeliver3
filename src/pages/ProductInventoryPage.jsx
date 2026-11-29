@@ -27,7 +27,7 @@ import { useApp } from '../context/AppContext'
 import {
   MOVEMENT_TYPES, movementLabel, fetchProductMovements, summarise, stockValue,
   isLow, saveProductMovement, deleteProductMovement, isMissingLedger,
-  movementDeleteRight, isRefillable, handMovementTypes, stockFigures, stockFiguresWithOrders, orderedQuantities,
+  movementDeleteRight, isRefillable, handMovementTypes, stockFigures, stockFiguresWithOrders, orderedQuantities, openOrderLines,
   updateProductMovement, movementFollowsOrder, isFutureMoment,
 } from '../lib/productStock'
 import { isStrictAdmin, canEditProducts, canManageEmpties, canRefillEmpties } from '../lib/roles'
@@ -68,7 +68,11 @@ function StockFlag({ zero, low }) {
   return null
 }
 
+/* Not a movement type: the history's label for a line on an open order. */
+const IN_PROGRESS = 'in_progress'
+
 const TONE = {
+  [IN_PROGRESS]: 'bg-violet-500/10 text-violet-300 border-violet-500/30 border-dashed',
   in:       'bg-green-500/10 text-green-300 border-green-500/30',
   returned: 'bg-teal-500/10 text-teal-300 border-teal-500/30',
   sold:     'bg-brand-500/10 text-brand-300 border-brand-500/30',
@@ -144,6 +148,7 @@ export default function ProductInventoryPage() {
      set beside the stock ledger's own With customers figure, where a
      difference is a sale or a return that never reached the ledger. */
   const [ordered, setOrdered] = useState(() => new Map())
+  const [openLines, setOpenLines] = useState([])      // the lines behind On order
   const [emptyDraft, setEmptyDraft] = useState(newEmptiesDraft())
 
   const load = useCallback(async () => {
@@ -168,9 +173,10 @@ export default function ProductInventoryPage() {
        inner join drops a line whose order was deleted. Read whole: a page of
        it would understate On order and overstate Available without a word. */
     const { data: lines, error: le, partial: lp } = await fetchAllRows(() => supabase.from('order_items')
-      .select('id, product_id, quantity, is_deleted, is_returned, order:delivery_orders!inner(isclosed, status)')
+      .select('id, product_id, quantity, is_deleted, is_returned, added_by, added_at, order:delivery_orders!inner(id, order_number, isclosed, status, scheduled_date, created_at, created_by)')
       .not('product_id', 'is', null).order('id'))
     setOrdered(orderedQuantities(lines ?? []))
+    setOpenLines(openOrderLines(lines ?? []))
     setProducts(data ?? [])
     setMovements(rows)
     setError(isMissingLedger(me)
@@ -239,9 +245,23 @@ export default function ProductInventoryPage() {
   const allProductMoves = useMemo(
     () => (history ? movements.filter(m => m.product_id === history.id) : []),
     [movements, history])
-  const productMoves = useMemo(
-    () => (moveTypeFilter ? allProductMoves.filter(m => m.movement_type === moveTypeFilter) : allProductMoves),
-    [allProductMoves, moveTypeFilter])
+  /* Its lines on open orders, shown at the top of the history as "In
+     progress": not movements — the shelf has not moved yet — so they carry no
+     edit or delete, and they change no count. They become a Sold movement
+     when the order closes. */
+  const productInProgress = useMemo(
+    () => (history ? openLines.filter(l => l.product_id === history.id)
+      .map(l => ({ id: `open-${l.id}`, inProgress: true, movement_type: IN_PROGRESS,
+        moved_at: l.order.scheduled_date || l.order.created_at, quantity: l.quantity,
+        reference: l.order.order_number, created_by_name: l.added_by || l.order.created_by,
+        notes: `On an open order (${String(l.order.status || 'pending').replace(/_/g, ' ')}) — not off the shelf until it closes` }))
+      .sort((a, b) => String(b.moved_at || '').localeCompare(String(a.moved_at || ''))) : []),
+    [openLines, history])
+  const productMoves = useMemo(() => {
+    if (moveTypeFilter === IN_PROGRESS) return productInProgress
+    if (moveTypeFilter) return allProductMoves.filter(m => m.movement_type === moveTypeFilter)
+    return [...productInProgress, ...allProductMoves]
+  }, [allProductMoves, productInProgress, moveTypeFilter])
 
   function openMove(product, type = 'in') {
     setDraft({ ...emptyMove(product), movement_type: type })
@@ -585,14 +605,15 @@ export default function ProductInventoryPage() {
               <span className="font-mono text-[11px] text-slate-500">{history.code}</span>
               <span className="ml-auto text-xs text-slate-400 tabular-nums">
                 {(() => {
-                  const f = stockFigures(history, byId.get(history.id))
-                  if (!f.asset) return <>On hand <b className="text-slate-100">{fmtQty(f.onHand)}</b></>
+                  // The sheet's own figures: Available net of what is on order.
+                  const f = stockFiguresWithOrders(history, byId.get(history.id), ordered.get(history.id))
                   return (
                     <>
                       On hand <b className="text-slate-100">{fmtQty(f.onHand)}</b>
-                      {' · '}Available <b className="text-emerald-300">{fmtQty(f.available)}</b>
-                      {isRefillable(history) && <>{' · '}Empty <b className="text-cyan-300">{fmtQty(f.empty)}</b></>}
-                      {' · '}With customers <b className="text-amber-300">{fmtQty(f.withCustomers)}</b>
+                      {' · '}On order <b className={f.onOrder ? 'text-brand-300' : 'text-slate-400'}>{fmtQty(f.onOrder)}</b>
+                      {' · '}Available <b className={f.available < 0 ? 'text-red-300' : 'text-emerald-300'}>{fmtQty(f.available)}</b>
+                      {f.asset && isRefillable(history) && <>{' · '}Empty <b className="text-cyan-300">{fmtQty(f.empty)}</b></>}
+                      {f.asset && <>{' · '}With customers <b className="text-amber-300">{fmtQty(f.withCustomers)}</b></>}
                     </>
                   )
                 })()}
@@ -617,10 +638,11 @@ export default function ProductInventoryPage() {
                     filter is how you find the one you came for without
                     scrolling past every sale of the year. */}
                 <div className="flex items-center gap-1 ml-auto flex-wrap">
-                  {[{ v: '', label: 'All' }, ...MOVEMENT_TYPES.map(t => ({ v: t.value, label: t.label }))]
+                  {[{ v: '', label: 'All' }, { v: IN_PROGRESS, label: 'In progress' }, ...MOVEMENT_TYPES.map(t => ({ v: t.value, label: t.label }))]
                     .map(({ v, label }) => {
-                      const count = v ? allProductMoves.filter(m => m.movement_type === v).length
-                                      : allProductMoves.length
+                      const count = v === IN_PROGRESS ? productInProgress.length
+                        : v ? allProductMoves.filter(m => m.movement_type === v).length
+                        : allProductMoves.length + productInProgress.length
                       if (v && count === 0) return null
                       const on = moveTypeFilter === v
                       return (
@@ -652,14 +674,15 @@ export default function ProductInventoryPage() {
                       <td className="px-4 py-2 text-slate-400 text-xs whitespace-nowrap">{fmtWhen(m.moved_at)}</td>
                       <td className="px-4 py-2">
                         <span className={`text-[10px] px-2 py-0.5 rounded-full border whitespace-nowrap ${TONE[m.movement_type] || TONE.adjust}`}>
-                          {movementLabel(m.movement_type)}
+                          {m.inProgress ? 'In progress' : movementLabel(m.movement_type)}
                         </span>
                       </td>
                       <td className="px-4 py-2 text-slate-100 tabular-nums text-xs">{fmtQty(m.quantity)}</td>
                       <td className="px-4 py-2 text-slate-400 text-xs">{m.reference || '—'}</td>
                       <td className="px-4 py-2 text-slate-500 text-xs">{m.created_by_name || '—'}</td>
                       <td className="px-4 py-2 text-slate-400 text-xs max-w-[16rem] truncate" title={m.notes || undefined}>{m.notes || ''}</td>
-                      {canDeleteAny && (() => {
+                      {canDeleteAny && m.inProgress && <td className="px-4 py-2" />}
+                      {canDeleteAny && !m.inProgress && (() => {
                         const right = movementDeleteRight(m, { isSuperAdmin, isStrictAdmin: strictAdmin })
                         return (
                           <td className="px-4 py-2 whitespace-nowrap">
