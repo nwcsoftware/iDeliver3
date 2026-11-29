@@ -59,7 +59,7 @@ const COLUMN_HINT = {
   'On order': 'Units on open orders — not closed yet — leaving out cancelled, failed and deleted orders and deleted lines.',
   Available:  'On the shelf and free to go out: the shelf less what is on order. A closed order has already left the shelf, so it is not taken off twice.',
   Empty:     'Back from customers, waiting to be refilled.',
-  'With customers': 'Returnables out with customers and not back yet: On hand − Available − Empty.',
+  'With customers': 'Returnables out with customers and not back yet: On hand − Available − On order − Empty.',
 }
 
 function StockFlag({ zero, low }) {
