@@ -157,6 +157,46 @@ export function stockFigures(product, bucket) {
   }
 }
 
+/* ON ORDER — units on orders, from order_items with their order embedded
+   (`order: { isclosed, status }`), per product:
+
+     onOrder      every unit on an order that still counts — open or closed.
+     open         the part on orders not closed yet. Only this comes off
+                  Available: a closed order already left the shelf through its
+                  Sold movement (syncOrderStock), and taking it off again would
+                  count it twice.
+     outByOrders  returnables still out by their orders: closed, not returned.
+
+   Left out: a deleted line, a line whose order no longer exists (deleted), and
+   cancelled and failed orders — the same orders syncOrderStock never posts,
+   because their goods never went out. */
+export function orderedQuantities(lines = []) {
+  const map = new Map()
+  for (const l of lines) {
+    const o = l?.order
+    if (!o || !l.product_id || l.is_deleted) continue
+    const status = String(o.status ?? '').trim().toLowerCase()
+    if (status === 'cancelled' || status === 'failed') continue
+    const q = num(l.quantity)
+    const b = map.get(l.product_id) || { onOrder: 0, open: 0, outByOrders: 0 }
+    b.onOrder = round2(b.onOrder + q)
+    if (o.isclosed !== true) b.open = round2(b.open + q)
+    else if (!l.is_returned) b.outByOrders = round2(b.outByOrders + q)
+    map.set(l.product_id, b)
+  }
+  return map
+}
+
+/* The Inventory sheet's figures: stockFigures() plus what is on order, with
+   Available net of the open orders. `shelf` keeps the ledger's own figure —
+   low and out are still judged on it, as before. Other pages read
+   stockFigures() and are unchanged. */
+export function stockFiguresWithOrders(product, bucket, ordered) {
+  const f = stockFigures(product, bucket)
+  const o = ordered || { onOrder: 0, open: 0 }
+  return { ...f, shelf: f.available, onOrder: o.onOrder, openOrders: o.open, available: round2(f.available - o.open) }
+}
+
 /* What the stock is worth, using each product's own unit_cost. Movements carry
    a cost too, but valuing on hand at today's cost is what the office expects on
    a stock sheet — and it never needs a costing method argument to explain. */

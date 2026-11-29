@@ -27,7 +27,7 @@ import { useApp } from '../context/AppContext'
 import {
   MOVEMENT_TYPES, movementLabel, fetchProductMovements, summarise, stockValue,
   isLow, saveProductMovement, deleteProductMovement, isMissingLedger,
-  movementDeleteRight, isRefillable, handMovementTypes, stockFigures,
+  movementDeleteRight, isRefillable, handMovementTypes, stockFigures, stockFiguresWithOrders, orderedQuantities,
   updateProductMovement, movementFollowsOrder, isFutureMoment,
 } from '../lib/productStock'
 import { isStrictAdmin, canEditProducts, canManageEmpties, canRefillEmpties } from '../lib/roles'
@@ -56,7 +56,8 @@ const bagText = (bag) => {
    refillable, and the header is where somebody looks when a number surprises. */
 const COLUMN_HINT = {
   'On hand':  'Everything owned. For a returnable (shisha, gas, water) that includes what customers hold — it changes only with stock in, stock out and adjustments, never with a sale or a return.',
-  Available:  'On the shelf and ready to go out now. A sale takes it, a return brings it back. Low and out are judged on this.',
+  'On order': 'Units on orders — open or closed — leaving out cancelled, failed and deleted orders and deleted lines.',
+  Available:  'On the shelf and free to go out: the shelf, less what is on orders not closed yet. A closed order has already left the shelf, so it is not taken off twice.',
   Empty:     'Back from customers, waiting to be refilled.',
   'With customers': 'Returnables out with customers and not back yet: On hand − Available − Empty.',
 }
@@ -138,11 +139,11 @@ export default function ProductInventoryPage() {
   const [busyId,    setBusyId]    = useState(null)
   const [moveTypeFilter, setMoveTypeFilter] = useState('')   // '' = every kind
   const [emptyFor,   setEmptyFor]   = useState(null)   // refillable whose empties are open
-  /* Returnables still out according to their ORDERS — closed, not failed, not
-     marked returned. Set beside the stock ledger's own figure: a difference is
-     a sale or a return that never reached the ledger (an order closed, or an
-     item marked returned, by a screen that did not post stock). */
-  const [ordersOut, setOrdersOut] = useState(() => new Map())
+  /* What the ORDERS say, per product (orderedQuantities): units on order, the
+     part on open orders (taken off Available), and returnables still out —
+     set beside the stock ledger's own With customers figure, where a
+     difference is a sale or a return that never reached the ledger. */
+  const [ordered, setOrdered] = useState(() => new Map())
   const [emptyDraft, setEmptyDraft] = useState(newEmptiesDraft())
 
   const load = useCallback(async () => {
@@ -163,24 +164,18 @@ export default function ProductInventoryPage() {
 
     const { rows, error: me } = await fetchProductMovements(COMPANY_ID)
 
-    const retIds = (data ?? []).filter(p => p.is_returnable).map(p => p.id)
-    const out = new Map()
-    if (retIds.length) {
-      const { data: lines } = await fetchAllRows(() => supabase.from('order_items')
-        .select('id, product_id, quantity, is_returned, order:delivery_orders(isclosed, status)')
-        .in('product_id', retIds).eq('is_deleted', false).order('id'))
-      for (const l of lines ?? []) {
-        const o = l.order
-        if (!o?.isclosed || ['cancelled', 'failed'].includes(o.status) || l.is_returned) continue
-        out.set(l.product_id, (out.get(l.product_id) || 0) + num(l.quantity))
-      }
-    }
-    setOrdersOut(out)
+    /* Every order line with a product, whatever its order's state — the
+       inner join drops a line whose order was deleted. Read whole: a page of
+       it would understate On order and overstate Available without a word. */
+    const { data: lines, error: le, partial: lp } = await fetchAllRows(() => supabase.from('order_items')
+      .select('id, product_id, quantity, is_deleted, is_returned, order:delivery_orders!inner(isclosed, status)')
+      .not('product_id', 'is', null).order('id'))
+    setOrdered(orderedQuantities(lines ?? []))
     setProducts(data ?? [])
     setMovements(rows)
     setError(isMissingLedger(me)
       ? 'Product stock isn’t installed yet — run supabase-fix126.sql in Supabase. The catalog is listed below with no quantities.'
-      : (me || ''))
+      : (me || ((le || lp) ? `The orders could not be read in full${le ? ` (${le.message})` : ''} — On order and Available are not reliable. Reload the page.` : '')))
     setLoading(false)
   }, [COMPANY_ID])
 
@@ -199,14 +194,14 @@ export default function ProductInventoryPage() {
     return products
       .map(p => {
         const stock = byId.get(p.id) || { onHand: 0, empty: 0, in: 0, out: 0, sold: 0, returned: 0, refill: 0, adjust: 0, empty_adjust: 0, returned_empty: 0, moves: 0, lastMovedAt: null }
-        return { ...p, stock, fig: stockFigures(p, stock) }
+        return { ...p, stock, fig: stockFiguresWithOrders(p, stock, ordered.get(p.id)) }
       })
       .filter(p => {
         if (onlyLow && !isLow(p, p.stock.onHand)) return false
         if (!q) return true
         return [p.name, p.code, p.category?.name].some(v => String(v ?? '').toLowerCase().includes(q))
       })
-  }, [products, byId, search, onlyLow])
+  }, [products, byId, ordered, search, onlyLow])
 
   /* What each column sorts BY: the number the cell shows, not its text, so 9
      sorts before 10. A product with no empties or no reorder level has a blank,
@@ -218,13 +213,10 @@ export default function ProductInventoryPage() {
       case 'product':   return (p.name || '').toLowerCase()
       case 'category':  return p.category?.name ? p.category.name.toLowerCase() : null
       case 'onHand':    return p.fig.onHand
+      case 'onOrder':   return p.fig.onOrder
       case 'available': return p.fig.available
       case 'empty':     return refill ? p.fig.empty : null
       case 'withCustomers': return p.fig.asset ? p.fig.withCustomers : null
-      case 'in':        return p.stock.in + p.stock.returned + p.stock.refill
-      case 'out':       return p.stock.out
-      case 'sold':      return p.stock.sold
-      case 'reorder':   return num(p.reorder_level) || null
       case 'last':      return p.stock.lastMovedAt || null
       default:          return null
     }
@@ -442,10 +434,9 @@ export default function ProductInventoryPage() {
               <tr className="border-b border-surface-border">
                 {[
                   ['Code', 'code'], ['Product', 'product'], ['Category', 'category'],
-                  ['On hand', 'onHand'], ['Available', 'available'], ['Empty', 'empty'],
+                  ['On hand', 'onHand'], ['On order', 'onOrder'], ['Available', 'available'], ['Empty', 'empty'],
                   ['With customers', 'withCustomers'],
-                  ['In', 'in'], ['Out', 'out'], ['Sold', 'sold'],
-                  ['Reorder at', 'reorder'], ['Last movement', 'last'], ['', null],
+                  ['Last movement', 'last'], ['', null],
                 ].map(([label, key]) => (
                   <SortTh key={label || 'actions'} label={label} sortKey={key} sort={sort} onSort={cycle}
                     hint={COLUMN_HINT[label]}
@@ -455,9 +446,9 @@ export default function ProductInventoryPage() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={13} className="px-4 py-10 text-center text-slate-500 text-xs">Loading…</td></tr>
+                <tr><td colSpan={10} className="px-4 py-10 text-center text-slate-500 text-xs">Loading…</td></tr>
               ) : shown.length === 0 ? (
-                <tr><td colSpan={13} className="px-4 py-10 text-center text-slate-500 text-xs">
+                <tr><td colSpan={10} className="px-4 py-10 text-center text-slate-500 text-xs">
                   {onlyLow ? 'Nothing is below its reorder level.' : 'No products found.'}
                 </td></tr>
               ) : shown.map(p => {
@@ -494,9 +485,20 @@ export default function ProductInventoryPage() {
                       </span>
                       {p.fig.asset && <span className="block text-[10px] text-slate-500">owned</span>}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">
+                    <td className="px-3 py-2 whitespace-nowrap"
+                      title={p.fig.onOrder ? `${fmtQty(p.fig.openOrders)} on open orders, ${fmtQty(p.fig.onOrder - p.fig.openOrders)} on closed ones` : undefined}>
+                      <span className={`tabular-nums text-xs font-semibold ${p.fig.onOrder ? 'text-brand-300' : 'text-slate-500'}`}>
+                        {fmtQty(p.fig.onOrder)}
+                      </span>
+                      {p.fig.openOrders > 0 && <span className="block text-[10px] text-slate-500">{fmtQty(p.fig.openOrders)} open</span>}
+                    </td>
+                    {/* Net of open orders. The out / low flags still read the
+                        shelf (unchanged); a shelf that open orders more than
+                        empty shows the shortfall in red. */}
+                    <td className="px-3 py-2 whitespace-nowrap"
+                      title={p.fig.openOrders ? `Shelf ${fmtQty(p.fig.shelf)} − ${fmtQty(p.fig.openOrders)} on open orders` : undefined}>
                       <span className={`tabular-nums font-semibold ${
-                        zero ? 'text-red-300' : low ? 'text-amber-300' : 'text-emerald-300'}`}>
+                        zero || p.fig.available < 0 ? 'text-red-300' : low ? 'text-amber-300' : 'text-emerald-300'}`}>
                         {fmtQty(p.fig.available)}
                       </span>
                       <StockFlag zero={zero} low={low} />
@@ -531,7 +533,7 @@ export default function ProductInventoryPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       {p.fig.asset ? (() => {
-                        const byOrders = ordersOut.get(p.id) || 0
+                        const byOrders = ordered.get(p.id)?.outByOrders || 0
                         const off = Math.round((p.fig.withCustomers - byOrders) * 100) / 100
                         return (
                           <span className="inline-flex items-center gap-1">
@@ -551,10 +553,6 @@ export default function ProductInventoryPage() {
                         )
                       })() : <span className="text-slate-700 text-xs">—</span>}
                     </td>
-                    <td className="px-3 py-2 text-green-300/80 tabular-nums text-xs">{fmtQty(p.stock.in + p.stock.returned + p.stock.refill)}</td>
-                    <td className="px-3 py-2 text-amber-300/80 tabular-nums text-xs">{fmtQty(p.stock.out)}</td>
-                    <td className="px-3 py-2 text-brand-300/80 tabular-nums text-xs">{fmtQty(p.stock.sold)}</td>
-                    <td className="px-3 py-2 text-slate-400 tabular-nums text-xs">{num(p.reorder_level) || '—'}</td>
                     <td className="px-3 py-2 text-slate-500 text-xs whitespace-nowrap">{fmtWhen(p.stock.lastMovedAt)}</td>
                     <td className="px-3 py-2">
                       <div className="flex items-center justify-end gap-1">
