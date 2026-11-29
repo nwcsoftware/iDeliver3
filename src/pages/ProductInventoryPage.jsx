@@ -56,8 +56,8 @@ const bagText = (bag) => {
    refillable, and the header is where somebody looks when a number surprises. */
 const COLUMN_HINT = {
   'On hand':  'Everything owned. For a returnable (shisha, gas, water) that includes what customers hold — it changes only with stock in, stock out and adjustments, never with a sale or a return.',
-  'On order': 'Units on orders — open or closed — leaving out cancelled, failed and deleted orders and deleted lines.',
-  Available:  'On the shelf and free to go out: the shelf, less what is on orders not closed yet. A closed order has already left the shelf, so it is not taken off twice.',
+  'On order': 'Units on open orders — not closed yet — leaving out cancelled, failed and deleted orders and deleted lines.',
+  Available:  'On the shelf and free to go out: the shelf less what is on order. A closed order has already left the shelf, so it is not taken off twice.',
   Empty:     'Back from customers, waiting to be refilled.',
   'With customers': 'Returnables out with customers and not back yet: On hand − Available − Empty.',
 }
@@ -485,18 +485,16 @@ export default function ProductInventoryPage() {
                       </span>
                       {p.fig.asset && <span className="block text-[10px] text-slate-500">owned</span>}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap"
-                      title={p.fig.onOrder ? `${fmtQty(p.fig.openOrders)} on open orders, ${fmtQty(p.fig.onOrder - p.fig.openOrders)} on closed ones` : undefined}>
+                    <td className="px-3 py-2 whitespace-nowrap">
                       <span className={`tabular-nums text-xs font-semibold ${p.fig.onOrder ? 'text-brand-300' : 'text-slate-500'}`}>
                         {fmtQty(p.fig.onOrder)}
                       </span>
-                      {p.fig.openOrders > 0 && <span className="block text-[10px] text-slate-500">{fmtQty(p.fig.openOrders)} open</span>}
                     </td>
                     {/* Net of open orders. The out / low flags still read the
                         shelf (unchanged); a shelf that open orders more than
                         empty shows the shortfall in red. */}
                     <td className="px-3 py-2 whitespace-nowrap"
-                      title={p.fig.openOrders ? `Shelf ${fmtQty(p.fig.shelf)} − ${fmtQty(p.fig.openOrders)} on open orders` : undefined}>
+                      title={p.fig.onOrder ? `Shelf ${fmtQty(p.fig.shelf)} − ${fmtQty(p.fig.onOrder)} on order` : undefined}>
                       <span className={`tabular-nums font-semibold ${
                         zero || p.fig.available < 0 ? 'text-red-300' : low ? 'text-amber-300' : 'text-emerald-300'}`}>
                         {fmtQty(p.fig.available)}

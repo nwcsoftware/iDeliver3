@@ -160,11 +160,11 @@ export function stockFigures(product, bucket) {
 /* ON ORDER — units on orders, from order_items with their order embedded
    (`order: { isclosed, status }`), per product:
 
-     onOrder      every unit on an order that still counts — open or closed.
-     open         the part on orders not closed yet. Only this comes off
-                  Available: a closed order already left the shelf through its
-                  Sold movement (syncOrderStock), and taking it off again would
-                  count it twice.
+     onOrder      units on OPEN orders — not closed yet, whatever their
+                  progress. These come off Available. A closed order is not on
+                  order any more: it already left the shelf through its Sold
+                  movement (syncOrderStock), and counting it again would take
+                  it off twice.
      outByOrders  returnables still out by their orders: closed, not returned.
 
    Left out: a deleted line, a line whose order no longer exists (deleted), and
@@ -178,9 +178,8 @@ export function orderedQuantities(lines = []) {
     const status = String(o.status ?? '').trim().toLowerCase()
     if (status === 'cancelled' || status === 'failed') continue
     const q = num(l.quantity)
-    const b = map.get(l.product_id) || { onOrder: 0, open: 0, outByOrders: 0 }
-    b.onOrder = round2(b.onOrder + q)
-    if (o.isclosed !== true) b.open = round2(b.open + q)
+    const b = map.get(l.product_id) || { onOrder: 0, outByOrders: 0 }
+    if (o.isclosed !== true) b.onOrder = round2(b.onOrder + q)
     else if (!l.is_returned) b.outByOrders = round2(b.outByOrders + q)
     map.set(l.product_id, b)
   }
@@ -193,8 +192,8 @@ export function orderedQuantities(lines = []) {
    stockFigures() and are unchanged. */
 export function stockFiguresWithOrders(product, bucket, ordered) {
   const f = stockFigures(product, bucket)
-  const o = ordered || { onOrder: 0, open: 0 }
-  return { ...f, shelf: f.available, onOrder: o.onOrder, openOrders: o.open, available: round2(f.available - o.open) }
+  const onOrder = ordered?.onOrder || 0
+  return { ...f, shelf: f.available, onOrder, available: round2(f.available - onOrder) }
 }
 
 /* What the stock is worth, using each product's own unit_cost. Movements carry

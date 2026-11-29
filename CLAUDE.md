@@ -194,10 +194,10 @@ What that means when building:
   never changes it; they move the item between Available (the shelf,
   `summarise().onHand`) and the customer. With customers = On hand − Available
   − Empty. Read all four through `stockFigures(product, bucket)` — never derive
-  them on a page. The Inventory page adds **On order** (every unit on an order,
-  open or closed, not cancelled/failed/deleted) and shows Available net of the
-  OPEN orders only — closed ones already left through Sold
-  (`orderedQuantities`, `stockFiguresWithOrders`; 29 Nov). Retail is consumed when sold: On hand = Available. Switching
+  them on a page. The Inventory page adds **On order** — units on OPEN orders
+  (not closed; not cancelled/failed/deleted) — and shows Available net of it;
+  closed orders already left through Sold (`orderedQuantities`,
+  `stockFiguresWithOrders`; 29 Nov). Retail is consumed when sold: On hand = Available. Switching
   Refillable OFF re-posts the orders holding `returned_empty` rows (ProductsPage),
   or those returns vanish from the shelf. Each type's effect on both counts is in
   `MOVEMENT_TYPES` (`sign`, `empty`); read them through `summarise()` /
