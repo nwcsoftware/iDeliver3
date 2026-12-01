@@ -1,0 +1,16 @@
+/* ChristmasLights — over the page, under every popup, never in the way. */
+.xmas-lights {
+  position: absolute; inset: 0; z-index: 40;
+  pointer-events: none; overflow: hidden;
+}
+.xmas-wire { fill: none; stroke: #166534; stroke-width: 2.2; stroke-linecap: round; }
+.xmas-bulb { animation: xmas-twinkle var(--t, 2.6s) ease-in-out var(--d, 0s) infinite; }
+.xmas-glow { animation: xmas-glow var(--t, 2.6s) ease-in-out var(--d, 0s) infinite; }
+@keyframes xmas-twinkle { 0%, 100% { opacity: 1 } 50% { opacity: .38 } }
+@keyframes xmas-glow    { 0%, 100% { opacity: .85 } 50% { opacity: .1 } }
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb, .xmas-glow { animation: none; }
+}
+@media print {
+  .xmas-lights { display: none; }
+}

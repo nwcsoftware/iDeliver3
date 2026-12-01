@@ -69,6 +69,7 @@ import TopItemsReportPage   from './pages/TopItemsReportPage'
 import LandingAdminPage       from './pages/LandingAdminPage'
 import LandingBackgroundPage  from './pages/LandingBackgroundPage'
 import { fetchLandingSettings, isDesktopApp } from './lib/landingPage'
+import ChristmasLights from './components/layout/ChristmasLights'
 import logo             from './assets/Logo.png'
 /* The company's mark, for the wait before the public page appears. The one on
    the session splash below stays the application's own: by that point the
@@ -202,7 +203,9 @@ function AppShell() {
           <Header />
           <div className="flex flex-1 overflow-hidden">
             <Sidebar />
-            <main className="flex-1 flex flex-col overflow-hidden">
+            <main className="flex-1 flex flex-col overflow-hidden relative">
+              {/* December to 5 January only; draws nothing the rest of the year. */}
+              <ChristmasLights />
               <Routes>
                 <Route path="/"           element={<DashboardPage  />} />
                 <Route path="/drivers"    element={<DriversPage    />} />
