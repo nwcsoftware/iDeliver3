@@ -128,6 +128,10 @@ export default function PlanEditor({ plan = null, customerId = null, onClose, on
 
   function check() {
     if (!form.customer_id) return 'Choose the customer.'
+    // Cash or credit follows the account the plan bills to, so a plan with no
+    // account has no answer to that (fix179 refuses it in the database too).
+    if (!form.sub_account_id) return accounts.length ? 'Choose the account the plan bills to.'
+      : 'This customer has no account number — give them one on their profile first.'
     if (form.kind === 'fixed' && form.period === 'week' && !(form.weekdays || []).length) return 'Tick at least one weekday.'
     if (form.kind === 'fixed' && form.period === 'month' && !(form.month_days || []).length) return 'Choose at least one day of the month.'
     if (form.kind === 'allowance' && !(Number(form.trips_per_period) > 0)) return 'Enter the number of trips per period.'
