@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { CalendarClock, Plus, AlertTriangle, PackagePlus, BarChart3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { canSeePlanMoney } from '../lib/roles'
+import { canSeePlanMoney, canManagePlans } from '../lib/roles'
 import SearchField from '../components/ui/SearchField'
 import usePlansData from '../components/plans/usePlansData'
 import PlansTable from '../components/plans/PlansTable'
@@ -75,9 +75,11 @@ export default function DeliveryPlansPage() {
             <BarChart3 className="w-3.5 h-3.5 inline mr-1" />Plans monitor
           </Link>
         )}
-        <button type="button" className="btn-primary text-xs" onClick={() => setAdding(true)}>
-          <Plus className="w-3.5 h-3.5 inline mr-1" />New plan
-        </button>
+        {canManagePlans(currentUser?.role) && (
+          <button type="button" className="btn-primary text-xs" onClick={() => setAdding(true)}>
+            <Plus className="w-3.5 h-3.5 inline mr-1" />New plan
+          </button>
+        )}
       </div>
 
       {error && <p className="text-xs text-red-400">{error}</p>}

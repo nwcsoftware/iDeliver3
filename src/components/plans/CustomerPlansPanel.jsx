@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import { Plus, AlertTriangle } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
+import { canManagePlans } from '../../lib/roles'
 import usePlansData from './usePlansData'
 import PlansTable from './PlansTable'
 import PlanEditor from './PlanEditor'
@@ -9,6 +11,8 @@ import PlanEditor from './PlanEditor'
 export default function CustomerPlansPanel({ contactId }) {
   const { plans, orders, charges, loading, error, missing, partial, reload } = usePlansData({ customerId: contactId })
   const [adding, setAdding] = useState(false)
+  const { currentUser } = useAuth()
+  const manage = canManagePlans(currentUser?.role)
 
   if (missing) {
     return <p className="text-sm text-amber-400 py-6 text-center">Delivery plans need supabase-fix178.sql to be run first.</p>
@@ -19,9 +23,11 @@ export default function CustomerPlansPanel({ contactId }) {
         <p className="text-xs text-slate-500">
           Plan deliveries carry no delivery fee — the plan price covers them. Weeks run Monday to Sunday.
         </p>
-        <button type="button" className="btn-primary text-xs ml-auto" onClick={() => setAdding(true)}>
-          <Plus className="w-3.5 h-3.5 inline mr-1" />New plan
-        </button>
+        {manage && (
+          <button type="button" className="btn-primary text-xs ml-auto" onClick={() => setAdding(true)}>
+            <Plus className="w-3.5 h-3.5 inline mr-1" />New plan
+          </button>
+        )}
       </div>
       {error && <p className="text-xs text-red-400">{error}</p>}
       {partial && (

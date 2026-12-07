@@ -168,6 +168,8 @@ export const canManageEmpties = (role) => isStrictAdmin(role)
 
 /* DELIVERY PLANS (fix178, decided 7 Dec 2026).
 
+     canManagePlans    creating a plan and editing its schedule and template —
+                       administrators only. Client-side: the page hides it.
      canPricePlans     setting or changing what a plan costs — administrators
                        only; admin_set_plan_price refuses anyone else in the
                        database too.
@@ -176,8 +178,9 @@ export const canManageEmpties = (role) => isStrictAdmin(role)
                        outright (exact roles, not inheritance); Call Center
                        does not see plan money.
 
-   Creating a plan, pausing and resuming it and making its orders is everyday
-   work, open to every office rank. */
+   Pausing and resuming a plan and making its orders is everyday work, open to
+   every office rank — the plan itself is set up by an administrator. */
+export const canManagePlans  = (role) => isStrictAdmin(role)
 export const canPricePlans   = (role) => isStrictAdmin(role)
 export const canSeePlanMoney = (role) => roleIsExactly(role, 'super_admin', 'admin', 'senior_call_center')
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Pencil, PackagePlus, Pause, Play, Archive, ArchiveRestore } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { canSeePlanMoney } from '../../lib/roles'
+import { canSeePlanMoney, canManagePlans } from '../../lib/roles'
 import { formatAccountNumber } from '../../lib/accountNumber'
 import {
   PLAN_KINDS, PLAN_STATE_LABEL, planState, scheduleText, allowanceOf, customerLabel,
@@ -22,6 +22,7 @@ export default function PlansTable({ plans, orders, charges, showCustomer = true
   const { currentUser } = useAuth()
   const userName = `${currentUser?.first_name ?? ''} ${currentUser?.last_name ?? ''}`.trim() || currentUser?.username || null
   const seeMoney = canSeePlanMoney(currentUser?.role)
+  const manage   = canManagePlans(currentUser?.role)     // create / edit / archive: administrators (7 Dec 2026)
   const [editing, setEditing] = useState(null)
   const [making, setMaking]   = useState(null)
   const [error, setError]     = useState('')
@@ -92,8 +93,10 @@ export default function PlansTable({ plans, orders, charges, showCustomer = true
                         <button type="button" title="Make orders" onClick={() => setMaking(p)}
                           className="btn-ghost p-1.5 text-slate-400 hover:text-emerald-300"><PackagePlus className="w-3.5 h-3.5" /></button>
                       )}
-                      <button type="button" title="Edit" onClick={() => setEditing(p)}
-                        className="btn-ghost p-1.5 text-slate-400 hover:text-slate-100"><Pencil className="w-3.5 h-3.5" /></button>
+                      {manage && (
+                        <button type="button" title="Edit" onClick={() => setEditing(p)}
+                          className="btn-ghost p-1.5 text-slate-400 hover:text-slate-100"><Pencil className="w-3.5 h-3.5" /></button>
+                      )}
                       {p.is_active !== false && (
                         <button type="button" title={p.is_paused ? 'Resume' : 'Pause'}
                           onClick={() => act(() => setPlanPaused(p, !p.is_paused, userName))}
@@ -101,11 +104,13 @@ export default function PlansTable({ plans, orders, charges, showCustomer = true
                           {p.is_paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                         </button>
                       )}
+                      {manage && (
                       <button type="button" title={p.is_active === false ? 'Restore' : 'Archive (end the plan)'}
                         onClick={() => act(() => setPlanArchived(p, p.is_active !== false))}
                         className="btn-ghost p-1.5 text-slate-400 hover:text-slate-100">
                         {p.is_active === false ? <ArchiveRestore className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
                       </button>
+                      )}
                     </div>
                   </td>
                 </tr>

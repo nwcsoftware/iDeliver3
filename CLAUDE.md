@@ -165,8 +165,9 @@ What that means when building:
   (`uq_delivery_orders_plan_date`). The price is set only through
   `admin_set_plan_price` (`canPricePlans`, admin/super admin); price, charges
   and the **Plans monitor** are `canSeePlanMoney` — admin, super admin AND
-  Senior Call Center (granted), not Call Center. Everyone else creates,
-  pauses and uses plans. A charge is posted per plan per period
+  Senior Call Center (granted), not Call Center. Creating/editing/archiving a
+  plan is `canManagePlans` (admin, super admin; client-side only); every rank
+  pauses, resumes and makes the orders. A charge is posted per plan per period
   (`delivery_plan_charges`; amount copied from the plan by trigger, never
   edited — voided, never deleted). Credit-account charges appear on Credit
   Accounts Settlements; cash ones are marked paid on the monitor. NOT yet in:
