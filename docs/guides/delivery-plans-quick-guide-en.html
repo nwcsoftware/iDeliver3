@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iDeliver III — Delivery Plans · Quick guide</title>
+<style>
+  :root{ --brand:#4f46e5; --soft:#eef2ff; --ink:#0f172a; --body:#334155; --muted:#64748b; --line:#e2e8f0; --mark:#f43f5e; }
+  @page{ size:A4; margin:13mm 14mm 14mm; }
+  html,body{ margin:0; }
+  body{ font-family:"Segoe UI", Calibri, Arial, sans-serif; color:var(--body); font-size:10pt; line-height:1.45;
+        -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .top{ background:linear-gradient(135deg,#1e1b4b,#312e81 55%,#4f46e5); color:#fff; border-radius:9px; padding:7mm 8mm; display:flex; gap:6mm; align-items:center; margin-bottom:5mm; }
+  .top img{ width:15mm; height:15mm; background:#fff; border-radius:3.5mm; padding:1.4mm; }
+  .top h1{ margin:0; font-size:21pt; line-height:1.1; }
+  .top p{ margin:1.5mm 0 0; color:#e0e7ff; font-size:10pt; }
+  .top .v{ margin-left:auto; text-align:right; font-size:8pt; color:#c7d2fe; white-space:nowrap; }
+  .step{ break-inside:avoid; margin:0 0 6mm; }
+  .step.pg{ break-before:page; }
+  .head{ display:flex; align-items:center; gap:8px; margin:0 0 2mm; }
+  .head .no{ background:var(--brand); color:#fff; font-weight:700; border-radius:6px; padding:2px 9px; font-size:10pt; }
+  .head h2{ margin:0; font-size:13.5pt; color:var(--ink); }
+  .who{ margin-left:auto; display:flex; gap:4px; }
+  .who span{ font-size:7.5pt; font-weight:700; border-radius:9px; padding:1px 7px; border:1px solid #c7d2fe; background:var(--soft); color:var(--brand); white-space:nowrap; }
+  .who span.no{ background:#f1f5f9; color:#94a3b8; border-color:#e2e8f0; text-decoration:line-through; }
+  ol{ margin:0 0 2.5mm; padding-left:6mm; } ol li{ margin:0 0 .8mm; }
+  b.ui{ color:var(--ink); font-weight:600; background:#f1f5f9; border:1px solid var(--line); border-radius:4px; padding:0 4px; white-space:nowrap; }
+  .shot{ position:relative; display:block; margin:0 auto 2mm; border-radius:7px; overflow:hidden; box-shadow:0 1px 3px rgba(15,23,42,.25); }
+  .shot img{ display:block; width:100%; }
+  .shot i{ position:absolute; transform:translate(-50%,-50%); width:21px; height:21px; border-radius:50%; background:var(--mark); color:#fff;
+           font-style:normal; font-weight:700; font-size:10.5pt; display:flex; align-items:center; justify-content:center;
+           box-shadow:0 0 0 2.5px #fff, 0 2px 6px rgba(0,0,0,.5); }
+  .pair{ display:grid; grid-template-columns:1fr 1fr; gap:4mm; align-items:start; }
+  .cap{ font-size:8.3pt; color:var(--muted); text-align:center; margin:0 0 2mm; }
+  .note{ background:#fffbeb; border:1px solid #fde68a; border-radius:7px; padding:2.2mm 3.5mm; font-size:9pt; margin:0 0 2mm; }
+  .note.ok{ background:#ecfdf5; border-color:#a7f3d0; }
+  table.roles{ width:100%; border-collapse:collapse; font-size:9pt; margin:0 0 5mm; }
+  table.roles th, table.roles td{ border:1px solid var(--line); padding:1.4mm 2.4mm; text-align:center; }
+  table.roles th{ background:var(--soft); color:var(--ink); }
+  table.roles td:first-child, table.roles th:first-child{ text-align:left; }
+  table.roles td.y{ color:#047857; font-weight:700; } table.roles td.n{ color:#cbd5e1; }
+  .legend{ display:flex; align-items:center; gap:5mm; margin:1mm 0 2mm; }
+  .legend img{ width:62mm; border-radius:6px; }
+  .legend .lbl{ display:grid; grid-template-columns:repeat(4, auto); gap:1mm 5mm; font-size:9pt; }
+  .end{ border-top:1px solid var(--line); margin-top:4mm; padding-top:2mm; font-size:7.8pt; color:var(--muted); text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <img src="../../src/assets/Logo.png" alt="">
+  <div>
+    <h1>Delivery Plans — quick guide</h1>
+    <p>Where to find the new screens and how to use them, step by step.</p>
+  </div>
+  <div class="v">iDeliver III v3.00.022<br>December 2026</div>
+</div>
+
+<table class="roles">
+  <tr><th>Who does what</th><th>Super Admin</th><th>Admin</th><th>Senior Call Center</th><th>Call Center</th></tr>
+  <tr><td>Create, edit, price and archive a plan</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td></tr>
+  <tr><td>Make a plan's orders · pause and resume a plan</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+  <tr><td>See plan prices · open the Plans Monitor · mark paid</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">—</td></tr>
+</table>
+
+<!-- 1 -->
+<div class="step">
+  <div class="head"><span class="no">1</span><h2>Find it</h2><div class="who"><span>Everyone</span></div></div>
+  <ol>
+    <li>Open the <b class="ui">Menu</b> → <b>Orders &amp; Delivery</b> → <b class="ui">Delivery Plans</b> <span style="color:var(--mark);font-weight:700">①</span>.</li>
+    <li><b class="ui">Plans Monitor</b> <span style="color:var(--mark);font-weight:700">②</span> is just below it (Admin and Senior Call Center only).</li>
+    <li>Administrators start a new plan with <b class="ui">New plan</b> <span style="color:var(--mark);font-weight:700">③</span>.</li>
+  </ol>
+  <div class="shot"><img src="quick-shots/menu.png" alt=""><i style="left:29.5%;top:34%">1</i><i style="left:29.5%;top:39.2%">2</i><i style="left:93.8%;top:10.5%">3</i></div>
+</div>
+
+<!-- 2 -->
+<div class="step pg">
+  <div class="head"><span class="no">2</span><h2>Create a plan</h2><div class="who"><span>Super Admin</span><span>Admin</span></div></div>
+  <ol>
+    <li><b class="ui">New plan</b>, then choose the <b>customer</b> and the <b>account</b> it bills to (Cash or Credit) <span style="color:var(--mark);font-weight:700">①</span>.</li>
+    <li>Choose the kind — <b class="ui">Fixed schedule</b>, <b class="ui">Chosen dates</b> or <b class="ui">Trip allowance</b> — and <b class="ui">Weekly</b> / <b class="ui">Monthly</b> <span style="color:var(--mark);font-weight:700">②</span>.</li>
+    <li>Tick the days, add the dates, or enter the number of trips <span style="color:var(--mark);font-weight:700">③</span>.</li>
+    <li>Fill in the order every delivery makes: recipient, address, zone, driver, time <span style="color:var(--mark);font-weight:700">④</span>, and the items <span style="color:var(--mark);font-weight:700">⑤</span>.</li>
+    <li>Enter the <b>plan price</b> per week or month <span style="color:var(--mark);font-weight:700">⑥</span>, then <b class="ui">Save plan</b> <span style="color:var(--mark);font-weight:700">⑦</span>.</li>
+  </ol>
+  <div class="pair">
+    <div class="shot"><img src="quick-shots/editor.png" alt=""><i style="left:2.8%;top:12.8%">1</i><i style="left:2.8%;top:29.5%">2</i><i style="left:2.8%;top:38.6%">3</i><i style="left:2.8%;top:42.9%">4</i></div>
+    <div class="shot"><img src="quick-shots/editor-save.png" alt=""><i style="left:2.8%;top:63.7%">5</i><i style="left:2.8%;top:72.8%">6</i><i style="left:89.1%;top:87.6%">7</i></div>
+  </div>
+  <div class="note ok"><b>The plan price covers the delivery.</b> Orders made from a plan have <b>no delivery fee</b>; the goods on them are charged as usual. Items are priced from the product list on the day each order is made.</div>
+</div>
+
+<!-- 3 -->
+<div class="step pg">
+  <div class="head"><span class="no">3</span><h2>Make today's plan orders</h2><div class="who"><span>Everyone</span></div></div>
+  <ol>
+    <li>Open <b class="ui">Delivery Plans</b>. <b>Due today</b> lists the plan deliveries that have no order yet.</li>
+    <li>Press <b class="ui">Make order</b> <span style="color:var(--mark);font-weight:700">①</span> — or the box button on a plan's row to make a whole week or month.</li>
+    <li>Choose the period <span style="color:var(--mark);font-weight:700">②</span>, check the dates <span style="color:var(--mark);font-weight:700">③</span>, press <b class="ui">Make N orders</b> <span style="color:var(--mark);font-weight:700">④</span>. The orders appear on the Orders page as usual.</li>
+  </ol>
+  <div class="shot"><img src="quick-shots/plans.png" alt=""><i style="left:85.6%;top:28.6%">1</i></div>
+  <div class="shot" style="width:56%"><img src="quick-shots/make.png" alt=""><i style="left:3.6%;top:45.8%">2</i><i style="left:3.6%;top:65.2%">3</i><i style="left:83.9%;top:77%">4</i></div>
+  <p class="cap">A date can never get two orders. Cancelled and failed orders do not use a trip.</p>
+</div>
+
+<!-- 4 -->
+<div class="step">
+  <div class="head"><span class="no">4</span><h2>Trip-allowance customers</h2><div class="who"><span>Everyone</span></div></div>
+  <ol>
+    <li>On the plan's row press the box button: pick the <b>delivery date</b> <span style="color:var(--mark);font-weight:700">①</span> — the window shows trips used and left.</li>
+    <li>Press <b class="ui">Make the order (uses 1 trip)</b> <span style="color:var(--mark);font-weight:700">②</span>.</li>
+  </ol>
+  <div class="shot" style="width:56%"><img src="quick-shots/allow.png" alt=""><i style="left:3.6%;top:66.3%">1</i><i style="left:77.7%;top:73%">2</i></div>
+</div>
+
+<!-- 5 -->
+<div class="step pg">
+  <div class="head"><span class="no">5</span><h2>Or take the call on the order form</h2><div class="who"><span>Everyone</span></div></div>
+  <ol>
+    <li>Make the order on the Orders page as usual and choose the customer.</li>
+    <li>In <b>Delivery &amp; Totals</b> press <b class="ui">Use a plan trip (no delivery fee)</b>. The fee becomes 0 and locks.</li>
+    <li>Changed your mind? <b class="ui">Not a plan trip</b>. When all trips are used, the order is a normal order at the normal fee.</li>
+  </ol>
+  <div class="shot" style="width:82%"><img src="quick-shots/trip.png" alt=""></div>
+</div>
+
+<!-- 6 -->
+<div class="step">
+  <div class="head"><span class="no">6</span><h2>Pause, resume, edit, archive</h2><div class="who"><span>Everyone pauses</span><span>Admins edit &amp; archive</span></div></div>
+  <div class="legend">
+    <img src="quick-shots/icons.png" alt="">
+    <div class="lbl"><b>Make orders</b><b>Edit</b><b>Pause / Resume</b><b>Archive</b></div>
+  </div>
+  <ol>
+    <li><b>Pause</b> when the customer is away: no deliveries are due and nothing is charged. <b>Resume</b> when they are back.</li>
+    <li><b>Archive</b> ends the plan for good; its orders and charges are kept.</li>
+  </ol>
+</div>
+
+<!-- 7 -->
+<div class="step">
+  <div class="head"><span class="no">7</span><h2>On the customer's profile</h2><div class="who"><span>Everyone</span></div></div>
+  <ol>
+    <li><b class="ui">Customers</b> → open the customer → <b class="ui">Plans</b> tab: their plans, trips used this period and the same buttons.</li>
+  </ol>
+  <div class="shot" style="width:82%"><img src="quick-shots/profile.png" alt=""></div>
+</div>
+
+<!-- 8 -->
+<div class="step pg">
+  <div class="head"><span class="no">8</span><h2>Plans Monitor — trips and money</h2><div class="who"><span>Super Admin</span><span>Admin</span><span>Senior Call Center</span></div></div>
+  <ol>
+    <li>Choose <b class="ui">Week</b> or <b class="ui">Month</b> <span style="color:var(--mark);font-weight:700">①</span>. Totals are shown <b>one card per currency</b> <span style="color:var(--mark);font-weight:700">②</span> — never added together.</li>
+    <li>Click a customer to open its periods. When a cash customer pays, press <b class="ui">Mark paid</b> <span style="color:var(--mark);font-weight:700">③</span>. Credit charges go to their statement on Credit Accounts Settlements.</li>
+    <li><b class="ui">Post charges</b> <span style="color:var(--mark);font-weight:700">④</span> charges every started period not charged yet. <b class="ui">PDF</b> <span style="color:var(--mark);font-weight:700">⑤</span> prints what is on screen.</li>
+    <li>Watch the flags <span style="color:var(--mark);font-weight:700">⑥</span>: <b>overdue</b>, <b>not charged</b>, <b>no price</b>, <b>used up</b>.</li>
+  </ol>
+  <div class="shot"><img src="quick-shots/monitor.png" alt=""><i style="left:8.6%;top:9.4%">1</i><i style="left:33.3%;top:17.7%">2</i><i style="left:43.2%;top:60%">3</i><i style="left:85.4%;top:9.8%">4</i><i style="left:95%;top:9.8%">5</i><i style="left:94.4%;top:78.3%">6</i></div>
+  <div class="note">A cash plan payment marked paid here is <b>not</b> added to the Cashier Box or Daily Collection yet — hand in and record the money as your office does for cash taken outside an order.</div>
+</div>
+
+<!-- 9 -->
+<div class="step">
+  <div class="head"><span class="no">9</span><h2>What a Call Center user sees</h2><div class="who"><span>Call Center</span></div></div>
+  <ol>
+    <li>The same list and <b>Due today</b>, with <b>Make orders</b> and <b>Pause / Resume</b> — but no prices, no <b class="ui">New plan</b>, no Edit or Archive, and no Plans Monitor.</li>
+  </ol>
+  <div class="shot"><img src="quick-shots/plans-cc.png" alt=""></div>
+</div>
+
+<div class="end">iDeliver III v3.00.022 · Delivery Plans quick guide · Screens shown with example data · Designed &amp; Engineered by _NXCORE</div>
+</body>
+</html>
