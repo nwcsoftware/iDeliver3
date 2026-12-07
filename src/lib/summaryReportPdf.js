@@ -40,7 +40,7 @@ const hex = (h) => {
   return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)]
 }
 
-function fit(doc, text, maxW) {
+export function fit(doc, text, maxW) {
   let s = String(text ?? '')
   if (doc.getTextWidth(s) <= maxW) return s
   while (s.length > 1 && doc.getTextWidth(s + '…') > maxW) s = s.slice(0, -1)
@@ -49,7 +49,7 @@ function fit(doc, text, maxW) {
 
 /* The logo is optional furniture — a missing file must never cost the report. */
 let logoPromise = null
-function loadLogo() {
+export function loadLogo() {
   if (!logoPromise) {
     logoPromise = fetch(logoUrl)
       .then(r => r.blob())
@@ -64,7 +64,7 @@ function loadLogo() {
   return logoPromise
 }
 
-function drawHeader(doc, logo, { title, subtitle, generated, by }) {
+export function drawHeader(doc, logo, { title, subtitle, generated, by }) {
   setFill(doc, BRAND);   doc.rect(0, 0, W, 26, 'F')
   setFill(doc, BRAND_D); doc.rect(0, 26, W, 1.2, 'F')
   let tx = M
@@ -90,7 +90,7 @@ function drawHeader(doc, logo, { title, subtitle, generated, by }) {
 
 /* What the document covers, spelled out — a report that does not say which
    dates it is about gets asked "for when?" every time it is sent. */
-function drawChips(doc, y, chips) {
+export function drawChips(doc, y, chips) {
   doc.setFontSize(6.8)
   let cx = M
   for (const c of chips) {

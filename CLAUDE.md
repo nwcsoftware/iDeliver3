@@ -155,6 +155,22 @@ What that means when building:
   left out of every seat, total, due and PDF — for everyone. A hidden login still
   signs in. Any new list, count or report must skip `is_hidden` the same way
   (`lib/hidden`, `fetchInactiveContactIds` already includes hidden contacts).
+- **Delivery plans (fix178, 7 Dec).** Fixed schedule / chosen dates / trip
+  allowance, weekly or monthly — CALENDAR periods (Mon–Sun, 1st–last). One
+  calculation: `lib/deliveryPlans` (planned dates, trips used/left, due today,
+  the order a plan makes, the monitor). The plan price covers DELIVERY: plan
+  orders carry no fee (trigger `trg_delivery_orders_plan_fee`); goods are
+  charged as usual. Over the allowance = an ordinary order at the normal fee.
+  Cancelled/failed orders never use a trip. One order per plan date
+  (`uq_delivery_orders_plan_date`). The price is set only through
+  `admin_set_plan_price` (`canPricePlans`, admin/super admin); price, charges
+  and the **Plans monitor** are `canSeePlanMoney` — admin, super admin AND
+  Senior Call Center (granted), not Call Center. Everyone else creates,
+  pauses and uses plans. A charge is posted per plan per period
+  (`delivery_plan_charges`; amount copied from the plan by trigger, never
+  edited — voided, never deleted). Credit-account charges appear on Credit
+  Accounts Settlements; cash ones are marked paid on the monitor. NOT yet in:
+  Cashier Box, Daily Collection, the credit-limit check, Account Statements.
 - Gate on the **route**, not inside the page — a hidden menu entry is not a
   restriction while the address still opens.
 - Say plainly when a restriction is client-side only. Users sign in against

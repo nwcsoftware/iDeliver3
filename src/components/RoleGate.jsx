@@ -34,3 +34,25 @@ export default function StrictAdminRoute({ children, what = 'this page' }) {
     </div>
   )
 }
+
+/* A route open to an exact list of ranks — for a page granted to some office
+ * ranks and not others where "administrators only" is not the rule (the Plans
+ * monitor: admin, super admin and Senior Call Center, not Call Center).
+ * `allowed` is a roles.js predicate, so the page and its menu entry ask the
+ * same question. `who` names the ranks in the refusal. */
+export function GrantedRoute({ allowed, children, what = 'this page', who = 'some ranks' }) {
+  const { currentUser } = useAuth()
+  if (allowed(currentUser?.role)) return children
+  return (
+    <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 p-6">
+      <Shield className="w-10 h-10 text-slate-600" />
+      <p className="text-slate-300 font-medium">Not open to your account</p>
+      <p className="text-slate-500 text-sm max-w-sm">
+        {what} is open to {who}.
+        {currentUser?.role && (
+          <> Your account is a <span className="text-slate-400">{roleLabel(currentUser.role)}</span>.</>
+        )}
+      </p>
+    </div>
+  )
+}

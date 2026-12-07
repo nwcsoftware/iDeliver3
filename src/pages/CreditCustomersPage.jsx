@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
-import { CreditCard, FilterX, FileDown, HandCoins, X, Banknote, CheckCircle2, AlertCircle, User, ChevronRight, Plus, Scissors, ChevronUp, ChevronDown, RotateCcw, Trash2, Eraser, CalendarRange } from 'lucide-react'
+import { CreditCard, FilterX, FileDown, HandCoins, X, Banknote, CheckCircle2, AlertCircle, User, ChevronRight, Plus, Scissors, ChevronUp, ChevronDown, RotateCcw, Trash2, Eraser, CalendarRange, CalendarClock } from 'lucide-react'
 import { jsPDF } from 'jspdf'
 import { autoTable } from 'jspdf-autotable'
-import { supabase } from '../lib/supabase'
+import { supabase, fetchAllRows } from '../lib/supabase'
+import { periodOf } from '../lib/deliveryPlans'
 import { orderTotalsByCurrency } from '../lib/orderAmounts'
 import { formatAccountNumber } from '../lib/accountNumber'
 import { isCreditOrder } from '../lib/subAccounts'
@@ -82,6 +83,7 @@ export default function CreditCustomersPage() {
   const [payments,     setPayments]     = useState([])      // credit_customer_payments rows
   const [clears,       setClears]       = useState([])      // credit_customer_clears rows
   const [excluded,     setExcluded]     = useState([])      // credit_excluded_orders rows
+  const [planCharges,  setPlanCharges]  = useState([])      // delivery_plan_charges on credit accounts (fix178)
   const [payLoading,   setPayLoading]    = useState(true)
   const [selectedId,   setSelectedId]   = useState(null)    // selected customer_id
   const [showAll,      setShowAll]      = useState(false)   // expand statement past the clear checkpoint
@@ -151,8 +153,25 @@ export default function CreditCustomersPage() {
     if (!error && data) setExcluded(data)
   }, [COMPANY_ID])
 
-  useEffect(() => { fetchPayments(); fetchClears(); fetchExclusions(); fetchCreditAccounts() },
-    [fetchPayments, fetchClears, fetchExclusions, fetchCreditAccounts])
+  /* ── delivery plan charges on credit accounts (fix178) ─────
+     A plan billed to a credit account is charged once per period, and that
+     charge belongs on the statement beside the orders — it is what the
+     customer owes for the plan's deliveries, which themselves carry no fee.
+     Cash plan charges are collected on the Plans monitor and never come here.
+     Voided charges are left out. Before fix178 is run the read fails and the
+     page is exactly what it was. Read in full: a short read is a short balance. */
+  const fetchPlanCharges = useCallback(async () => {
+    const { data, error } = await fetchAllRows(() => {
+      let q = supabase.from('delivery_plan_charges').select('*, plan:delivery_plans(name, kind, period)')
+        .eq('account_nature', 'Credit').eq('is_void', false).order('period_start').order('id')
+      if (COMPANY_ID) q = q.eq('company_id', COMPANY_ID)
+      return q
+    })
+    if (!error && data) setPlanCharges(data)
+  }, [COMPANY_ID])
+
+  useEffect(() => { fetchPayments(); fetchClears(); fetchExclusions(); fetchCreditAccounts(); fetchPlanCharges() },
+    [fetchPayments, fetchClears, fetchExclusions, fetchCreditAccounts, fetchPlanCharges])
 
   const excludedIds = useMemo(() => new Set(excluded.map(e => e.order_id)), [excluded])
 
@@ -220,7 +239,7 @@ export default function CreditCustomersPage() {
     const m = new Map()
     const ensure = (cust) => {
       if (!m.has(cust.id)) {
-        m.set(cust.id, { customer: cust, orders: [], payments: [], charged: emptyCur(),
+        m.set(cust.id, { customer: cust, orders: [], payments: [], planCharges: [], charged: emptyCur(),
           collectedDriver: emptyCur(), collectedOffice: emptyCur(), paid: emptyCur() })
       }
       return m.get(cust.id)
@@ -243,6 +262,15 @@ export default function CreditCustomersPage() {
         if (isDriver) a.collectedDriver[cur] += amt
         else          a.collectedOffice[cur] += amt
       }
+    }
+    // A plan's period charge is a charge like an order's total (fix178).
+    for (const ch of planCharges) {
+      const cust = creditOrders.find(o => o.customer_id === ch.customer_id)?.customer
+        || creditAccountsByContact.get(ch.customer_id)?.[0]?.contact
+        || { id: ch.customer_id, first_name: '', last_name: '', company_name: '' }
+      const a = ensure(cust)
+      a.planCharges.push(ch)
+      a.charged[CURRENCIES.includes(ch.currency) ? ch.currency : 'USD'] += round2(Number(ch.amount) || 0)
     }
     for (const [custId, ps] of paymentsByCustomer) {
       // A customer may have payments but (after a data reset) no orders loaded —
@@ -274,7 +302,7 @@ export default function CreditCustomersPage() {
       }
     }
     return m
-  }, [creditOrders, paymentsByCustomer, creditAccountsByContact])
+  }, [creditOrders, paymentsByCustomer, creditAccountsByContact, planCharges])
 
   /* ── customer list (left pane) with search + status filter ── */
   const customerList = useMemo(() => {
@@ -347,6 +375,16 @@ export default function CreditCustomersPage() {
           debit: null, credit: { [cur]: amt }, _t: o.closed_at || o.created_at,
         })
       }
+    }
+    for (const ch of (selected.planCharges ?? [])) {
+      const cur = CURRENCIES.includes(ch.currency) ? ch.currency : 'USD'
+      const day = String(ch.period_start).slice(0, 10)
+      all.push({
+        kind: 'plan', date: day, ref: 'plan',
+        label: `Delivery plan${ch.plan?.name ? ` - ${ch.plan.name}` : ''} - ${periodOf(day, ch.period).label}`
+          + (multiAccount && ch.account_code ? ` · account ${formatAccountNumber(ch.account_code)}` : ''),
+        debit: { [cur]: round2(Number(ch.amount) || 0) }, credit: null, _t: day,
+      })
     }
     for (const p of selected.payments) {
       all.push({
@@ -948,8 +986,10 @@ export default function CreditCustomersPage() {
                           {r.kind === 'opening' ? (
                             <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-400"><RotateCcw className="w-3 h-3" /> B/F</span>
                           ) : (
-                            <span className={`inline-flex items-center gap-1 text-xs font-medium ${r.kind === 'order' ? 'text-brand-400' : 'text-green-400'}`}>
-                              {r.kind === 'order' ? `#${r.ref}` : <><Banknote className="w-3 h-3" /> {r.ref}</>}
+                            <span className={`inline-flex items-center gap-1 text-xs font-medium ${r.kind === 'order' || r.kind === 'plan' ? 'text-brand-400' : 'text-green-400'}`}>
+                              {r.kind === 'order' ? `#${r.ref}`
+                                : r.kind === 'plan' ? <><CalendarClock className="w-3 h-3" /> plan</>
+                                : <><Banknote className="w-3 h-3" /> {r.ref}</>}
                             </span>
                           )}
                         </td>

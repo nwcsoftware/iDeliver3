@@ -44,6 +44,8 @@ import TagLocationField from '../components/orders/TagLocationField'
 import ContactCombobox from '../components/orders/ContactCombobox'
 import { getSavedLocations, addSavedLocation, renameSavedLocation, removeSavedLocation, getHiddenLocations, hideLocation } from '../lib/savedLocations'
 import SearchField from '../components/ui/SearchField'
+import { loadPlans, loadPlanOrders } from '../lib/deliveryPlans'
+import PlanTripBanner from '../components/plans/PlanTripBanner'
 
 /* ── constants ───────────────────────────────────────────── */
 
@@ -488,6 +490,8 @@ const BASE_FORM = {
   is_procurement: false,
   // "It is a free order" → our charges waived; shop invoices and unpaid packages still collected.
   is_free_order: false,
+  // The delivery plan this order uses a trip of (fix178) — no delivery fee.
+  delivery_plan_id: '',
 }
 
 function fmt2(n) { return String(n).padStart(2, '0') }
@@ -1199,6 +1203,9 @@ export default function DeliveriesPage({ closed = false, partyContactId = null }
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false)
   const [customerSearch,     setCustomerSearch]     = useState('')
   const [customerInput,        setCustomerInput]        = useState('')
+  /* The selected customer's delivery plans (fix178) and the orders made from
+     them, for the trip counter in Delivery & Totals. Empty before fix178. */
+  const [custPlans,            setCustPlans]            = useState({ plans: [], orders: [] })
   const [customerDropdownOpen, setCustomerDropdownOpen] = useState(false)
   const [recipientDropdownOpen, setRecipientDropdownOpen] = useState(false)
   const [newCustomerOpen,      setNewCustomerOpen]      = useState(false)
@@ -1892,6 +1899,25 @@ export default function DeliveriesPage({ closed = false, partyContactId = null }
   /* ── modal handlers ──────────────────────────────────────── */
 
   function fld(k, v) { setForm(f => ({ ...f, [k]: v })); setError('') }
+
+  useEffect(() => {
+    const cid = modal ? form.customer_id : ''
+    if (!cid || partyContactId) { setCustPlans({ plans: [], orders: [] }); return }
+    let alive = true
+    ;(async () => {
+      const p = await loadPlans({ customerId: cid })
+      if (!alive || p.error) { if (alive) setCustPlans({ plans: [], orders: [] }); return }
+      const plans = p.data || []
+      const o = plans.length ? await loadPlanOrders({ planIds: plans.map(x => x.id) }) : { data: [] }
+      if (!alive) return
+      setCustPlans({ plans, orders: o.data || [] })
+      // A plan trip belongs to its customer: changing the customer on the form
+      // must not leave the order on someone else's plan.
+      setForm(f => (f.delivery_plan_id && !plans.some(x => x.id === f.delivery_plan_id)
+        ? { ...f, delivery_plan_id: '' } : f))
+    })()
+    return () => { alive = false }
+  }, [modal, form.customer_id, partyContactId])
   // Order-status change: also sync the delivery status to the matching stage.
   function setOrderStatus(v) {
     setForm(f => ({ ...f, status: v, ...(STATUS_DELIVERY_MAP[v] ? { delivery_status: STATUS_DELIVERY_MAP[v] } : {}) }))
@@ -2830,8 +2856,13 @@ export default function DeliveriesPage({ closed = false, partyContactId = null }
       collection_from_customer: collectionStatus,
       payment_status:       derivedPaymentStatus,
       ...closeCols,
-      delivery_fee:         Number(form.delivery_fee)    || 0,
+      delivery_fee:         form.delivery_plan_id ? 0 : (Number(form.delivery_fee) || 0),
       currency:             form.currency,
+      /* A plan trip (fix178). Sent only when there is one, or when the order
+         already has the column — before fix178 is run the column does not
+         exist, and naming it would refuse every save. */
+      ...(form.delivery_plan_id || (modal && modal !== 'add' && 'delivery_plan_id' in modal)
+        ? { delivery_plan_id: form.delivery_plan_id || null } : {}),
       items_total:          itemsInPrimary,
       discount_amount:      Math.abs(Number(form.discount_amount) || 0),
       discount_currency:    form.discount_currency || form.currency,
@@ -5617,6 +5648,14 @@ export default function DeliveriesPage({ closed = false, partyContactId = null }
               {/* ── Delivery Fees & Totals ─────────────────────── */}
               <CollapsibleSection title={isStory ? 'Totals' : 'Delivery & Totals'} accent="fuchsia" open={true} onToggle={() => {}}>
 
+                {/* A customer on a trip plan: trips used / left, and booking this
+                    order as one of them (fix178). Office users only. */}
+                {!partyContactId && !isStory && (
+                  <PlanTripBanner plans={custPlans.plans} orders={custPlans.orders}
+                    planId={form.delivery_plan_id || ''} day={form.scheduled_date}
+                    onUse={id => setForm(f => ({ ...f, delivery_plan_id: id, ...(id ? { delivery_fee: '0' } : {}) }))} />
+                )}
+
                 {/* Editable fee/discount inputs — hidden for 2nd-party
                     (supplier/partner) users and Story orders (which show only totals). */}
                 {!partyContactId && !isStory && (
@@ -5624,7 +5663,9 @@ export default function DeliveriesPage({ closed = false, partyContactId = null }
                   {!isStory && (
                   <div>
                     <label className="label">Delivery Fee</label>
-                    <input type="number" min="0" step="0.01" className="input" value={form.delivery_fee}
+                    <input type="number" min="0" step="0.01" className="input disabled:opacity-50" value={form.delivery_fee}
+                      disabled={!!form.delivery_plan_id}
+                      title={form.delivery_plan_id ? 'A plan delivery: the plan covers the fee' : undefined}
                       onChange={e => fld('delivery_fee', e.target.value)} placeholder="0.00" />
                   </div>
                   )}

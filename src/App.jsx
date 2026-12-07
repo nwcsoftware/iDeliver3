@@ -5,7 +5,10 @@ import { AppProvider }  from './context/AppContext'
 import Sidebar          from './components/layout/Sidebar'
 import Header           from './components/layout/Header'
 import PartnerShell      from './components/layout/PartnerShell'
-import StrictAdminRoute  from './components/RoleGate'
+import StrictAdminRoute, { GrantedRoute } from './components/RoleGate'
+import { canSeePlanMoney } from './lib/roles'
+import DeliveryPlansPage from './pages/DeliveryPlansPage'
+import PlansMonitorPage  from './pages/PlansMonitorPage'
 import LoginPage        from './pages/LoginPage'
 import ForcePasswordChangePage from './pages/ForcePasswordChangePage'
 import DashboardPage    from './pages/DashboardPage'
@@ -212,6 +215,14 @@ function AppShell() {
                 <Route path="/deliveries"    element={<DeliveriesPage />} />
                 <Route path="/closed-orders" element={<DeliveriesPage closed />} />
                 <Route path="/tracking"   element={<TrackingPage   />} />
+                {/* Customer delivery plans (fix178): every office rank runs them;
+                    the monitor carries plan money, so admin, super admin and
+                    Senior Call Center only (7 Dec 2026). */}
+                <Route path="/delivery-plans" element={<DeliveryPlansPage />} />
+                <Route path="/plans-monitor" element={
+                  <GrantedRoute allowed={canSeePlanMoney} what="The Plans monitor" who="administrators and Senior Call Center">
+                    <PlansMonitorPage />
+                  </GrantedRoute>} />
                 {/* Every office rank reads the manual; the page shows each rank
                     its own sessions (lib/manual). */}
                 <Route path="/manual"     element={<ManualPage     />} />

@@ -4,11 +4,11 @@ import {
   LayoutDashboard, Users, Package, PackageCheck, MapPin, BarChart3,
   Building2, Tag, ChevronLeft, ChevronRight, FileText, Receipt, Car,
   ChevronDown, BookUser, Building, UserCheck, Handshake, Settings, UserCog, BookText, Menu, X, ClipboardList, RotateCcw, HandCoins, Trash2, Wallet, PackageX, Megaphone, MessageSquare, CreditCard, ShieldCheck, Store, Truck, CalendarRange, Boxes, Banknote, Tags, Image as ImageIcon, ClipboardPen, AppWindow, Ban,
-  ArrowRightLeft, Palette, Trophy, UserX, TrendingUp, Scale, Globe, Film, Archive, BookOpen,
+  ArrowRightLeft, Palette, Trophy, UserX, TrendingUp, Scale, Globe, Film, Archive, BookOpen, CalendarClock,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
-import { isStrictAdmin } from '../../lib/roles'
+import { isStrictAdmin, canSeePlanMoney } from '../../lib/roles'
 import logo from '../../assets/Logo.png'
 import AboutPopup from '../about/AboutPopup'
 import MessagesIndicator from '../messages/MessagesIndicator'
@@ -49,6 +49,10 @@ export const navGroups = [
       { to: '/closed-orders',    icon: PackageCheck,  label: 'Closed Orders' },
       // The only list of cancelled orders — they are excluded everywhere else.
       { to: '/cancelled-orders', icon: Ban,           label: 'Cancelled Orders' },
+      // Customers served on a schedule or a trip allowance (fix178).
+      { to: '/delivery-plans',   icon: CalendarClock, label: 'Delivery Plans' },
+      // Plan money: admin, super admin and Senior Call Center (7 Dec 2026).
+      { to: '/plans-monitor',    icon: BarChart3,     label: 'Plans Monitor', allowed: canSeePlanMoney },
     ],
   },
   {
@@ -178,13 +182,16 @@ export const adminNavGroups = [
    `adminOnly` counts a Senior Call Center user as an admin, because that rank
    inherits admin. `strictAdminOnly` does NOT — it is the flag for the handful
    of things the senior rank is deliberately kept out of. */
-export function filterNavGroups(groups, { isAdmin, isSuperAdmin, strictAdmin }) {
+export function filterNavGroups(groups, { isAdmin, isSuperAdmin, strictAdmin, role = null }) {
   return groups
     .filter(g => (!g.adminOnly || isAdmin) && (!g.superOnly || isSuperAdmin)
               && (!g.strictAdminOnly || strictAdmin))
     .map(g => ({ ...g, items: g.items.filter(i =>
          (!i.superOnly || isSuperAdmin) && (!i.adminOnly || isAdmin)
-      && (!i.strictAdminOnly || strictAdmin)) }))
+      && (!i.strictAdminOnly || strictAdmin)
+      // `allowed` is the roles.js predicate its route is gated by, so the
+      // entry and the address can never disagree.
+      && (!i.allowed || i.allowed(role))) }))
     .filter(g => g.items.length > 0)
 }
 
@@ -277,7 +284,7 @@ export default function Sidebar() {
     return next
   })
 
-  const roles = { isAdmin, isSuperAdmin, strictAdmin }
+  const roles = { isAdmin, isSuperAdmin, strictAdmin, role: currentUser?.role }
   const visibleGroups = filterNavGroups(navGroups, roles)
   // The administration pages are not in this menu, but searching it still
   // finds them — typing "users" should not come up empty.

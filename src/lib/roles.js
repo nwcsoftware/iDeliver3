@@ -166,6 +166,21 @@ export const canSeeProductCosts = (role) =>
 export const canRefillEmpties = (role) => roleIsExactly(role, 'super_admin', 'admin', 'senior_call_center')
 export const canManageEmpties = (role) => isStrictAdmin(role)
 
+/* DELIVERY PLANS (fix178, decided 7 Dec 2026).
+
+     canPricePlans     setting or changing what a plan costs — administrators
+                       only; admin_set_plan_price refuses anyone else in the
+                       database too.
+     canSeePlanMoney   the plan's price, its charges, paid and pending, and the
+                       Plans monitor page. Senior Call Center is GRANTED this
+                       outright (exact roles, not inheritance); Call Center
+                       does not see plan money.
+
+   Creating a plan, pausing and resuming it and making its orders is everyday
+   work, open to every office rank. */
+export const canPricePlans   = (role) => isStrictAdmin(role)
+export const canSeePlanMoney = (role) => roleIsExactly(role, 'super_admin', 'admin', 'senior_call_center')
+
 /* Display names. `user_role` stores snake_case; nothing should be shown to a
    person that way. */
 export const ROLE_LABELS = {

@@ -25,6 +25,7 @@ import {
   Trash2,
   CalendarCheck,
   Smartphone,
+  CalendarClock,
 } from 'lucide-react'
 import { supabase, fetchAllRows } from '../lib/supabase'
 import { useApp } from '../context/AppContext'
@@ -42,6 +43,7 @@ import ContactFormFields, { ACCOUNT_NUMBER_TYPES, CONTACT_ROLES, normalizeOption
 import { CONTACT_EXTRA_FIELDS } from '../lib/contactFields'
 import ContactAddresses from '../components/contacts/ContactAddresses'
 import ContactSubAccounts from '../components/contacts/ContactSubAccounts'
+import CustomerPlansPanel from '../components/plans/CustomerPlansPanel'
 import ContactPartnerPackages from '../components/contacts/ContactPartnerPackages'
 import ContactPartnerOrders from '../components/contacts/ContactPartnerOrders'
 import { saveContactAddresses } from '../lib/contactAddresses'
@@ -751,11 +753,15 @@ export default function ContactsPage({ type }) {
   // Shown on the partner-only tabs (Packages / Orders) and in their PDFs.
   const partnerLabel  = form.company_name?.trim()
     || `${form.first_name ?? ''} ${form.last_name ?? ''}`.trim() || 'Partner'
-  const contactTabs   = (isSaved && holdsPartner)
-    ? [...CONTACT_TABS,
-       { value: 'packages', label: 'Packages', Icon: Package },
-       { value: 'orders',   label: 'Orders',   Icon: ClipboardList }]
-    : CONTACT_TABS
+  const contactTabs   = [
+    ...((isSaved && holdsPartner)
+      ? [...CONTACT_TABS,
+         { value: 'packages', label: 'Packages', Icon: Package },
+         { value: 'orders',   label: 'Orders',   Icon: ClipboardList }]
+      : CONTACT_TABS),
+    // Delivery plans (fix178) hang off a saved contact: the plan needs its id.
+    ...(isSaved ? [{ value: 'plans', label: 'Plans', Icon: CalendarClock }] : []),
+  ]
   // If the open tab is no longer available (e.g. the Partner role was toggled off
   // while viewing Packages), fall back to Details so the pane never goes blank.
   const activeTab = contactTabs.some(t => t.value === tab) ? tab : 'details'
@@ -1021,7 +1027,7 @@ export default function ContactsPage({ type }) {
               the tab bar then reads the same on every pane instead of the modal
               resizing as you switch. */}
           <div className={`card w-full p-6 space-y-4 overflow-y-auto max-h-[90vh] transition-[max-width] duration-200 ${
-            ['packages', 'orders'].includes(activeTab) ? 'max-w-6xl'
+            ['packages', 'orders', 'plans'].includes(activeTab) ? 'max-w-6xl'
               : (isSaved && holdsPartner) ? 'max-w-3xl' : 'max-w-lg'}`}>
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-slate-100 flex items-center gap-2">
@@ -1079,6 +1085,10 @@ export default function ContactsPage({ type }) {
                 contactName={partnerLabel}
                 accountNumber={form.account_number || modal.account_number || ''}
               />
+            )}
+
+            {activeTab === 'plans' && isSaved && (
+              <CustomerPlansPanel contactId={modal.id} />
             )}
 
             {activeTab === 'orders' && isSaved && (
