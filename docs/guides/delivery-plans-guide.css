@@ -1,0 +1,92 @@
+/* Shared by the English and Arabic Delivery Plans guides — the Training
+   Manual's palette and furniture, flowing pages rather than fixed ones. */
+:root{
+  --brand:#4f46e5; --brand-soft:#eef2ff; --ink:#0f172a; --body:#334155; --muted:#64748b;
+  --line:#e2e8f0; --mark:#f43f5e; --ok:#047857; --ok-soft:#ecfdf5; --warn:#b45309; --warn-soft:#fffbeb;
+}
+@page{ size:A4; margin:15mm 16mm 17mm; }
+@page :first{ margin:0; }
+html,body{ margin:0; padding:0; }
+body{ font-family:"Segoe UI", Calibri, Tahoma, Arial, sans-serif; color:var(--body); font-size:10.2pt; line-height:1.5;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact; background:#fff; }
+.en{ direction:ltr; unicode-bidi:isolate; }
+
+/* cover */
+.cover{ height:297mm; display:flex; flex-direction:column; page-break-after:always; }
+.cover .band{ background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4f46e5 100%); color:#fff; padding:26mm 18mm 22mm; }
+.cover .band img{ width:22mm; height:22mm; object-fit:contain; background:#fff; border-radius:5mm; padding:2mm; }
+.cover .band .vol{ margin-top:16mm; letter-spacing:4px; text-transform:uppercase; font-size:9pt; color:#c7d2fe; font-weight:700; }
+.cover .band h1{ color:#fff; font-size:34pt; margin:3mm 0 2mm; line-height:1.1; }
+.cover .band .lead{ font-size:13pt; color:#e0e7ff; max-width:160mm; margin:0; }
+.cover .body{ padding:12mm 18mm 0; }
+.cover .meta{ display:grid; grid-template-columns:1fr 1fr; gap:4mm 10mm; font-size:9.5pt; margin-bottom:9mm; }
+.cover .meta div > span{ display:block; font-size:7.5pt; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+.cover .meta div b{ color:var(--ink); font-weight:600; }
+.cover .made{ margin-top:auto; padding:6mm 18mm 14mm; display:flex; align-items:center; justify-content:space-between;
+              border-top:1px solid var(--line); font-size:8pt; color:var(--muted); }
+.cover .made img{ height:9mm; }
+
+/* sections */
+.part{ display:flex; align-items:center; gap:10px; margin:0 0 4mm; break-after:avoid; }
+.part .tag{ background:var(--brand); color:#fff; font-weight:700; font-size:8.5pt; letter-spacing:1px;
+            padding:4px 10px; border-radius:4px; white-space:nowrap; }
+.part h2{ margin:0; font-size:15pt; color:var(--ink); }
+section.s{ margin:0 0 8mm; }
+section.s.new{ break-before:page; }
+p{ margin:0 0 2mm; }
+h3{ font-size:11.5pt; color:var(--ink); margin:4mm 0 2mm; break-after:avoid; }
+b.ui{ color:var(--ink); font-weight:600; background:#f1f5f9; border:1px solid var(--line); border-radius:4px; padding:0 4px; white-space:nowrap; }
+
+.step{ margin:0 0 4.5mm; break-inside:avoid; }
+.step h3{ display:flex; align-items:center; gap:9px; margin:0 0 1.6mm; }
+.step h3 .no{ flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:var(--brand); color:#fff;
+              font-size:10pt; display:flex; align-items:center; justify-content:center; }
+ul.do{ margin:0 0 2mm; padding:0; list-style:none; }
+ul.do li{ margin:0 0 1.3mm; display:flex; gap:7px; align-items:flex-start; }
+ul.do li .n{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px;
+             border-radius:50%; background:var(--mark); color:#fff; font-weight:700; font-size:8.4pt; line-height:1; position:relative; top:2px; }
+ul.do li .dot{ flex:0 0 auto; width:17px; text-align:center; color:var(--brand); font-weight:700; }
+
+.box{ border-radius:7px; padding:3mm 4mm; margin:0 0 4.5mm; break-inside:avoid; }
+.box h4{ margin:0 0 1.5mm; font-size:10.5pt; }
+.box p:last-child{ margin-bottom:0; }
+.box.info{ background:var(--brand-soft); border:1px solid #c7d2fe; } .box.info h4{ color:var(--brand); }
+.box.ok{ background:var(--ok-soft); border:1px solid #a7f3d0; } .box.ok h4{ color:var(--ok); }
+.box.warn{ background:var(--warn-soft); border:1px solid #fde68a; } .box.warn h4{ color:var(--warn); }
+.box ul{ margin:0; padding-inline-start:5mm; } .box li{ margin:0 0 1mm; }
+
+.tiles{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:3.2mm; margin:0 0 4.5mm; }
+.tile{ border:1px solid var(--line); border-radius:7px; padding:3mm 3.4mm; break-inside:avoid; }
+.tile h4{ margin:0 0 1mm; font-size:10pt; color:var(--ink); }
+.tile p{ margin:0 0 1mm; font-size:8.9pt; line-height:1.4; }
+.tile .eg{ color:var(--muted); font-style:italic; }
+.doors{ display:grid; grid-template-columns:repeat(4,1fr); gap:3mm; margin:0 0 5mm; }
+.door{ border-radius:7px; padding:3mm; background:#f8fafc; border:1px solid var(--line); text-align:center; break-inside:avoid; }
+.door b{ display:block; color:var(--ink); font-size:9.6pt; margin-bottom:1mm; }
+.door > span{ font-size:8.3pt; color:var(--muted); line-height:1.35; display:block; }
+
+table.who{ width:100%; border-collapse:collapse; font-size:9.2pt; margin:0 0 4mm; break-inside:avoid; }
+table.who th, table.who td{ border:1px solid var(--line); padding:1.8mm 2.6mm; text-align:start; vertical-align:top; }
+table.who th{ background:var(--brand-soft); color:var(--ink); }
+table.who th.c, table.who td.c{ text-align:center; width:17mm; }
+table.who td.y{ color:var(--ok); font-weight:700; } table.who td.n0{ color:#cbd5e1; }
+table.who tr.grp td{ background:#f8fafc; font-weight:700; color:var(--ink); font-size:8.6pt; letter-spacing:.3px; }
+table.plain{ width:100%; border-collapse:collapse; font-size:9.2pt; margin:0 0 4mm; break-inside:avoid; }
+table.plain th, table.plain td{ border-bottom:1px solid var(--line); padding:1.6mm 2.4mm; text-align:start; vertical-align:top; }
+table.plain th{ color:var(--muted); font-size:8.2pt; font-weight:600; }
+table.plain td:first-child{ color:var(--ink); font-weight:600; white-space:nowrap; }
+
+.chip{ display:inline-block; font-size:7.4pt; font-weight:700; padding:0 6px; border-radius:9px; border:1px solid; white-space:nowrap; }
+.chip.ok{ color:#047857; background:#ecfdf5; border-color:#a7f3d0; }
+.chip.am{ color:#b45309; background:#fffbeb; border-color:#fde68a; }
+.chip.bl{ color:#0369a1; background:#f0f9ff; border-color:#bae6fd; }
+.chip.rd{ color:#b91c1c; background:#fef2f2; border-color:#fecaca; }
+.chip.gr{ color:#475569; background:#f1f5f9; border-color:#cbd5e1; }
+
+.qa{ margin:0 0 2.6mm; break-inside:avoid; }
+.qa > b:first-child{ display:block; color:var(--ink); margin-bottom:.6mm; }
+.endnote{ margin-top:4mm; padding-top:2mm; break-before:avoid; border-top:1px solid var(--line); font-size:8pt; color:var(--muted); text-align:center; }
+
+/* right to left */
+[dir="rtl"] body, body[dir="rtl"]{ direction:rtl; text-align:right; line-height:1.65; }
+[dir="rtl"] .cover .band .vol, [dir="rtl"] .cover .meta div > span{ letter-spacing:0; }

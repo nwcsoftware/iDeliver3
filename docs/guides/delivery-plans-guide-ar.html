@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>iDeliver III — خطط التوصيل · دليل المستخدم</title>
+<link rel="stylesheet" href="delivery-plans-guide.css">
+</head>
+<body dir="rtl">
+
+<!-- ───────────────────────── الغلاف ───────────────────────── -->
+<section class="cover">
+  <div class="band">
+    <img src="../../src/assets/Logo.png" alt="iDeliver">
+    <div class="vol">دليل المستخدم · جديد في الإصدار <span class="en">v3.00.022</span></div>
+    <h1>خطط التوصيل</h1>
+    <p class="lead">خدمة الزبائن وفق جدول ثابت، أو في تواريخ يختارونها، أو بعدد من الرحلات في الأسبوع أو الشهر — كيف تعمل، ومن يقوم بماذا، ومن يرى ماذا.</p>
+  </div>
+  <div class="body">
+    <div class="meta">
+      <div><span>إصدار البرنامج</span><b class="en">iDeliver III v3.00.022</b></div>
+      <div><span>التاريخ</span><b>كانون الأول 2026</b></div>
+      <div><span>كُتب لـ</span><b>جميع مستخدمي المكتب — <span class="en">Admin</span> و<span class="en">Senior Call Center</span> و<span class="en">Call Center</span></b></div>
+      <div><span>من أين تبدأ</span><b>القسم 1 للجميع · القسم 4 للمسؤولين · القسمان 5 و6 للعمل اليومي</b></div>
+    </div>
+    <div class="box info">
+      <h4>باختصار</h4>
+      <p>بعض الزبائن لا نخدمهم طلباً بطلب، بل وفق <b>خطة</b>: كلّ يوم اثنين وخميس، أو في تواريخ يختارونها للشهر، أو 8 رحلات في الشهر.
+         خطة التوصيل تسجّل هذا الاتفاق على الزبون، وتُنشئ الطلبات المطلوبة من نموذج جاهز، وتحسب الرحلات المستعملة والمتبقّية،
+         وتحتسب ثمن الخطة مرّة واحدة في الأسبوع أو الشهر، وتعرض جميع زبائن الخطط — الرحلات والمبالغ — في صفحة مراقبة واحدة.</p>
+    </div>
+    <div class="box warn">
+      <h4>عن الأمثلة</h4>
+      <p>الأسماء والعناوين والمبالغ الواردة في هذا الدليل وهمية، للتوضيح فقط. الأسعار المعتمدة لزبائنك هي التي يحدّدها المسؤول.</p>
+    </div>
+  </div>
+  <div class="made"><span>صُمّم وطُوّر بواسطة <span class="en">_NXCORE</span> · <span class="en">Building the Next Core of Intelligent Software</span></span><img src="../../src/assets/nxcore-logo.png" alt="_NXCORE"></div>
+</section>
+
+<!-- ───────────────────────── 1 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">1</span><h2>لماذا خطط التوصيل</h2></div>
+  <p>الخطة تخصّ زبوناً واحداً، وتُحتسب على أحد أرقام حساباته. وهناك ثلاثة أنواع:</p>
+  <div class="tiles">
+    <div class="tile">
+      <h4>جدول ثابت <span class="en" style="font-weight:400;color:var(--muted)">Fixed schedule</span></h4>
+      <p>الأيام نفسها كلّ أسبوع (مثلاً الاثنين والخميس)، أو الأيام نفسها كلّ شهر (الأول والخامس عشر).</p>
+      <p class="eg">متجر يستلم المياه كلّ اثنين وخميس.</p>
+    </div>
+    <div class="tile">
+      <h4>تواريخ يختارها الزبون <span class="en" style="font-weight:400;color:var(--muted)">Chosen dates</span></h4>
+      <p>يعطيك الزبون التواريخ التي يريدها، شهراً بشهر، وتضيفها أنت إلى الخطة.</p>
+      <p class="eg">مكتب يريد التوصيل في 3 و10 و22 كانون الأول.</p>
+    </div>
+    <div class="tile">
+      <h4>رصيد رحلات <span class="en" style="font-weight:400;color:var(--muted)">Trip allowance</span></h4>
+      <p>عدد من الرحلات في الأسبوع أو في الشهر، يستعملها الزبون كلّما اتّصل.</p>
+      <p class="eg">منزل يشتري 8 رحلات في الشهر ويتّصل عند الحاجة.</p>
+    </div>
+  </div>
+  <p>كلّ خطة إمّا <b>أسبوعية</b> أو <b>شهرية</b>، وهذه هي الفترة التي تُحسب فيها رحلاتها ويُحتسب عنها ثمنها.</p>
+
+  <h3>القواعد باختصار</h3>
+  <div class="box ok">
+    <ul>
+      <li><b>ثمن الخطة يغطّي التوصيل.</b> الطلب المُنشأ من خطة <b>لا يحمل رسم توصيل</b>. أمّا البضاعة عليه (مياه، غاز، أصناف، فواتير محلات، طرود) فتُحتسب تماماً كما في أيّ طلب.</li>
+      <li><b>فترات تقويمية.</b> الأسبوع من الاثنين إلى الأحد، والشهر من أوّله إلى آخر يوم فيه — الأسابيع والأشهر نفسها المعتمدة في جميع تقارير <span class="en">iDeliver</span>.</li>
+      <li><b>احتساب واحد لكلّ فترة.</b> يُحتسب ثمن الخطة مرّة واحدة عن كلّ أسبوع أو شهر تُستعمل فيه الخطة، لا طلباً بطلب.</li>
+      <li><b>ما يتجاوز الرصيد طلب عادي.</b> إذا استعمل زبون رصيد الرحلات كلّه، فالرحلة التالية طلب عادي برسم التوصيل العادي.</li>
+      <li><b>الطلبات الملغاة والفاشلة لا تستهلك رحلة.</b> الطلبات المفتوحة تُحسب مستعملة، والطلبات المسلّمة تُحسب منجزة.</li>
+      <li><b>الرحلات غير المستعملة لا تُرحَّل.</b> كلّ أسبوع أو شهر جديد يبدأ برصيد كامل.</li>
+      <li><b>الخطة الموقوفة مؤقتاً لا يُحتسب ثمنها</b> ولا تُنشئ طلبات حتى تُستأنف.</li>
+      <li><b>لا خلط بين العملات.</b> كلّ مبلغ يبقى بعملته (<span class="en">USD, LBP, EUR</span>)؛ لا تحويل ولا جمع بين عملات مختلفة.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────────────────────── 2 ───────────────────────── -->
+<section class="s new">
+  <div class="part"><span class="tag">2</span><h2>من يقوم بماذا — ومن يرى ماذا</h2></div>
+  <p>إعداد الخطة وتسعيرها من عمل الإدارة. أمّا تشغيل الخطط يومياً — إنشاء طلباتها، وإيقافها مؤقتاً واستئنافها — فهو عمل المكتب اليومي، ومتاح للجميع.</p>
+  <table class="who">
+    <thead>
+      <tr><th>العمل</th><th class="c en">Super Admin</th><th class="c en">Admin</th><th class="c en">Senior Call Center</th><th class="c en">Call Center</th></tr>
+    </thead>
+    <tbody>
+      <tr class="grp"><td colspan="5">الخطط</td></tr>
+      <tr><td>فتح صفحة <b class="ui en">Delivery Plans</b> ورؤية كلّ خطة وجدولها والرحلات المستعملة والمتبقّية</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>رؤية خطط الزبون في تبويب <b class="ui en">Plans</b> على ملفّه</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>إنشاء خطة، وتعديل جدولها ونموذج طلبها، وأرشفتها أو استعادتها</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n0">—</td><td class="c n0">—</td></tr>
+      <tr><td>إيقاف الخطة مؤقتاً واستئنافها</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr class="grp"><td colspan="5">الطلبات</td></tr>
+      <tr><td>إنشاء طلبات الخطة (<b class="ui en">Due today</b>، <b class="ui en">Make orders</b>)</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>تسجيل طلب كرحلة من الخطة في نموذج الطلب (<b class="ui en">Use a plan trip</b>)</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr class="grp"><td colspan="5">المال</td></tr>
+      <tr><td>تحديد ثمن الخطة أو تغييره</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n0">—</td><td class="c n0">—</td></tr>
+      <tr><td>رؤية ثمن الخطة والمبالغ المحتسبة عليها</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n0">—</td></tr>
+      <tr><td>فتح صفحة <b class="ui en">Plans Monitor</b> وطباعة ملفّها <span class="en">PDF</span></td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n0">—</td></tr>
+      <tr><td>تسجيل الاحتسابات، ووسم احتساب نقدي كمدفوع أو غير مدفوع، وإلغاء احتساب</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n0">—</td></tr>
+      <tr><td>قبض دفعة زبون آجل في صفحة <b class="ui en">Credit Accounts Settlements</b></td><td colspan="4" class="c">كما هو اليوم — احتسابات الخطة تظهر ببساطة في كشف الحساب</td></tr>
+    </tbody>
+  </table>
+  <div class="box info">
+    <h4>من المفيد معرفته</h4>
+    <ul>
+      <li>مستخدم <span class="en">Call Center</span> يرى أنّ للخطة ثمناً («<span class="en">The price is set</span>») لكنّه لا يرى المبلغ.</li>
+      <li>لا يغيّر الثمن إلا المسؤول — والنظام نفسه يرفض التغيير من أيّ شخص آخر، لا الشاشة فقط.</li>
+      <li>صفحة <b class="ui en">Plans Monitor</b> غير موجودة في قائمة <span class="en">Call Center</span>، ولا يُفتح عنوانها لهذه الرتبة أيضاً.</li>
+      <li>حسابات الاختبار المخفية لا تظهر أبداً في قوائم الخطط ولا في المجاميع ولا في ملفّات <span class="en">PDF</span>.</li>
+    </ul>
+  </div>
+
+  <h3>أين تجدها</h3>
+  <div class="doors">
+    <div class="door"><b class="en">Delivery Plans</b><span>القائمة ← <span class="en">Orders &amp; Delivery</span>. كلّ الخطط، وتوصيلات اليوم التي لم تُنشأ بعد.</span></div>
+    <div class="door"><b class="en">Plans</b><span>تبويب على ملفّ الزبون (<span class="en">Customers</span> ← افتح زبوناً). خطط هذا الزبون فقط.</span></div>
+    <div class="door"><b>نموذج الطلب</b><span>قسم <span class="en">Delivery &amp; Totals</span>: عدّاد الرحلات لزبون لديه رصيد رحلات.</span></div>
+    <div class="door"><b class="en">Plans Monitor</b><span>القائمة ← <span class="en">Orders &amp; Delivery</span> (<span class="en">Admin</span> و<span class="en">Senior Call Center</span>). الرحلات والمبالغ.</span></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 3 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">3</span><h2>نموذج الطلب في الخطة</h2></div>
+  <p>كلّ خطة تحمل <b>نموذجاً</b> للطلب الذي تُنشئه، فيكون توصيل الخطة نسخة جاهزة ولا يعيد أحد كتابته. يحتوي النموذج على:</p>
+  <table class="plain">
+    <tr><th>الحقل</th><th>الغاية منه</th></tr>
+    <tr><td>اسم المستلم وهاتفه</td><td>يُملآن من بيانات الزبون عند إنشاء الخطة؛ غيّرهما إذا كان المستلم شخصاً آخر.</td></tr>
+    <tr><td>عنوان التوصيل</td><td>اختر أحد عناوين الزبون المحفوظة (ويأتي موقعه على الخريطة معه)، أو اكتب عنواناً.</td></tr>
+    <tr><td>المنطقة</td><td>منطقة التوصيل، كما في أيّ طلب.</td></tr>
+    <tr><td>السائق المعتاد</td><td>اختياري. اتركه فارغاً لتعيين السائق لاحقاً كالمعتاد.</td></tr>
+    <tr><td>وقت التوصيل</td><td>من / إلى — الوقت الذي ينتظر فيه الزبون التوصيل.</td></tr>
+    <tr><td>التعليمات</td><td>تُنسخ على كلّ طلب (رمز البوابة، الطابق، «اتّصل قبل الوصول»…).</td></tr>
+    <tr><td>الأصناف</td><td>المنتجات والكميات، مثلاً 2 × مياه 20 ليتر. <b>لا تُحفظ الأسعار</b>: كلّ طلب يُسعَّر من لائحة المنتجات في يوم إنشائه، فيصل أيّ تغيير في السعر إلى طلبات الخطة تلقائياً.</td></tr>
+  </table>
+  <div class="box warn">
+    <h4>صنف لم يعد يُباع</h4>
+    <p>إذا أُوقف منتج موجود في النموذج، تُنبّهك نافذة <b class="ui en">Make orders</b> إلى ذلك وتتركه خارج الطلب — ولا تضيفه أبداً دون إعلام. اطلب من المسؤول تحديث النموذج.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── 4 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">4</span><h2>إعداد خطة <span style="font-weight:400;font-size:11pt;color:var(--muted)">— <span class="en">Admin</span> و<span class="en">Super Admin</span></span></h2></div>
+
+  <div class="step">
+    <h3><span class="no">1</span>افتح نموذج الخطة الجديدة</h3>
+    <ul class="do">
+      <li><span class="n">1</span><span>إمّا من <b class="ui en">Delivery Plans</b> ← <b class="ui en">New plan</b> ثم اختر الزبون،</span></li>
+      <li><span class="n">2</span><span>أو افتح ملفّ الزبون ← تبويب <b class="ui en">Plans</b> ← <b class="ui en">New plan</b> (يكون الزبون محدّداً مسبقاً).</span></li>
+    </ul>
+  </div>
+  <div class="step">
+    <h3><span class="no">2</span>اختر الحساب الذي تُحتسب عليه</h3>
+    <p>يُختار الحساب الرئيسي للزبون تلقائياً؛ اختر حساباً آخر من حساباته إذا لزم. ويوضّح لك النموذج ما يترتّب على ذلك:</p>
+    <ul class="do">
+      <li><span class="dot">•</span><span><b>حساب آجل</b> — احتساب كلّ فترة يُسجَّل في كشف حساب الزبون ويُقبض في صفحة <b class="ui en">Credit Accounts Settlements</b> مع باقي حسابه.</span></li>
+      <li><span class="dot">•</span><span><b>حساب نقدي</b> — احتساب كلّ فترة يُقبض من الزبون ويوسَم كمدفوع في صفحة <b class="ui en">Plans Monitor</b>.</span></li>
+    </ul>
+  </div>
+  <div class="step">
+    <h3><span class="no">3</span>الاسم وتاريخ البدء والانتهاء</h3>
+    <p>الاسم اختياري («مياه أسبوعية»). تاريخ البدء <span class="en">Starts on</span> إلزامي؛ وتاريخ الانتهاء <span class="en">Ends on</span> اختياري — اتركه فارغاً لخطة بلا تاريخ انتهاء.</p>
+  </div>
+  <div class="step">
+    <h3><span class="no">4</span>اختر النوع والفترة، ثم الجدول</h3>
+    <ul class="do">
+      <li><span class="dot">•</span><span><b class="ui en">Fixed schedule</b> + <b class="ui en">Weekly</b> — حدّد أيام الأسبوع (من الاثنين إلى الأحد).</span></li>
+      <li><span class="dot">•</span><span><b class="ui en">Fixed schedule</b> + <b class="ui en">Monthly</b> — حدّد أيام الشهر (1 … 31). اليوم غير الموجود في شهر ما، كالحادي والثلاثين في نيسان، يقع في آخر يوم من ذلك الشهر.</span></li>
+      <li><span class="dot">•</span><span><b class="ui en">Chosen dates</b> — أضف كلّ تاريخ. يمكن إضافة التواريخ لاحقاً، شهراً بشهر، كلّما أعطاك الزبون إيّاها.</span></li>
+      <li><span class="dot">•</span><span><b class="ui en">Trip allowance</b> — أدخل عدد الرحلات في الأسبوع أو في الشهر.</span></li>
+    </ul>
+  </div>
+  <div class="step">
+    <h3><span class="no">5</span>املأ نموذج الطلب</h3>
+    <p>المستلم، العنوان، المنطقة، السائق، الوقت، التعليمات والأصناف — راجع القسم 3. اسم المستلم وهاتفه والعنوان إلزامية.</p>
+  </div>
+  <div class="step">
+    <h3><span class="no">6</span>حدّد الثمن</h3>
+    <p>في خانة <span class="en">Plan price</span> أدخل الثمن عن الأسبوع أو عن الشهر وعملته. اتركه فارغاً حتى يُتّفق عليه مع الزبون — فالخطة بلا ثمن
+       تعمل لإنشاء الطلبات، لكن <b>لا يمكن احتساب ثمنها</b> (الثمن الفارغ لا يُعامَل أبداً كمجّاني). أمّا الثمن 0 فهو خطة مجّانية عن قصد.</p>
+  </div>
+  <div class="step">
+    <h3><span class="no">7</span>احفظ</h3>
+    <p><b class="ui en">Create plan</b>. تظهر الخطة في <b class="ui en">Delivery Plans</b> وفي تبويب <b class="ui en">Plans</b> للزبون، وتبدأ توصيلاتها بالظهور في <b class="ui en">Due today</b> اعتباراً من تاريخ بدئها.</p>
+  </div>
+  <div class="box info">
+    <h4>تعديل الخطة لاحقاً</h4>
+    <p>عدّلها بزرّ القلم. <b>الثمن الجديد</b> يسري على الفترات التي تُحتسب بعد التعديل؛ أمّا الاحتساب المسجَّل سابقاً فيبقى بالمبلغ الذي سُجّل به.
+       وتعديل النموذج لا يغيّر الطلبات التي أُنشئت قبله.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── 5 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">5</span><h2>العمل اليومي — إنشاء طلبات الخطة</h2></div>
+
+  <h3>توصيلات اليوم <span class="en" style="font-weight:400;color:var(--muted)">Due today</span></h3>
+  <p>أعلى صفحة <b class="ui en">Delivery Plans</b> يعرض توصيلات الخطط المجدولة لليوم التي <b>لم يُنشأ لها طلب بعد</b>. اضغط <b class="ui en">Make order</b> بجانب الزبون. حين يُنشأ الطلب يختفي السطر — فإذا كانت اللائحة فارغة، فلم يُنسَ شيء.</p>
+
+  <h3>خطط الجدول الثابت والتواريخ المختارة</h3>
+  <div class="step">
+    <h3><span class="no">1</span>افتح نافذة إنشاء الطلبات</h3>
+    <p>من <b class="ui en">Due today</b>، أو زرّ <b class="ui en">Make orders</b> (صندوق عليه علامة +) في سطر الخطة.</p>
+  </div>
+  <div class="step">
+    <h3><span class="no">2</span>اختر الفترة وراجع التواريخ</h3>
+    <p>اختر <b class="ui en">This week</b> أو <b class="ui en">Next week</b> أو <b class="ui en">This month</b> أو <b class="ui en">Next month</b>. تظهر كلّ التواريخ المجدولة:</p>
+    <ul class="do">
+      <li><span class="dot">•</span><span><b class="en">Will be made</b> — سيُنشأ؛ محدَّد تلقائياً من اليوم فصاعداً.</span></li>
+      <li><span class="dot">•</span><span><b class="en">In the past</b> — في الماضي؛ غير محدَّد، فحدّده إذا كان هذا التوصيل لا يزال مطلوباً.</span></li>
+      <li><span class="dot">•</span><span><b class="en">Order #… already made</b> — أُنشئ طلبه مسبقاً؛ يظهر باهتاً. لا يمكن أبداً إنشاء طلب ثانٍ للتاريخ نفسه، حتى لو ضغط شخصان الزرّ في اللحظة نفسها.</span></li>
+    </ul>
+  </div>
+  <div class="step">
+    <h3><span class="no">3</span>أنشئ الطلبات</h3>
+    <p><b class="ui en">Make N orders</b>. تعرض النافذة أرقام الطلبات التي أُنشئت، وما تعذّر إنشاؤه مع السبب.
+       كلّ طلب هو طلب عادي — مجدول، بانتظار الاستلام، غير مدفوع — <b>بلا رسم توصيل</b>، ويظهر في صفحة الطلبات كأيّ طلب آخر.
+       ومن هنا يُعالَج كالمعتاد: تعيين السائق، التوصيل، القبض، الإقفال.</p>
+  </div>
+
+  <h3>خطط رصيد الرحلات</h3>
+  <p>تعرض النافذة نفسها تاريخ التوصيل والعدّاد — مثلاً «<span class="en">December 2026: 3 of 8 trips used · 5 left</span>» أي 3 من 8 رحلات مستعملة · 5 متبقّية.
+     زرّ <b class="ui en">Make the order (uses 1 trip)</b> يُنشئ طلباً واحداً لذلك التاريخ. وحين لا تبقى رحلات، لا يظهر الزرّ وتوضّح النافذة أنّ هذه الرحلة طلب عادي برسم التوصيل العادي، يُؤخذ من صفحة الطلبات.</p>
+
+  <div class="box ok">
+    <h4>الاحتساب يتبع استعمال الخطة</h4>
+    <p>عند إنشاء طلبات لفترة لم يُحتسب ثمنها بعد، يُسجَّل احتساب الخطة لتلك الفترة في الوقت نفسه (إذا كان للخطة ثمن ولم تكن موقوفة). وتُعلمك النافذة بذلك: «<span class="en">Charge posted for December 2026</span>».</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── 6 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">6</span><h2>رحلات الخطة في نموذج الطلب</h2></div>
+  <p>زبون رصيد الرحلات يتّصل عادةً فقط. خذ الطلب في صفحة الطلبات كالمعتاد؛ وعندما تختار زبوناً لديه رصيد رحلات فعّال، يعرض قسم <span class="en">Delivery &amp; Totals</span> العدّاد عن فترة تاريخ الطلب:</p>
+  <table class="plain">
+    <tr><th>ما تراه</th><th>معناه / ما العمل</th></tr>
+    <tr><td><span class="chip bl en">Trip plan: 3 of 8 trips used · 5 left</span></td><td>اضغط <b class="ui en">Use a plan trip (no delivery fee)</b>. يصبح رسم التوصيل 0 ويُقفَل: الخطة تغطّيه. أمّا البضاعة فتبقى محتسبة.</td></tr>
+    <tr><td><span class="chip ok en">Plan delivery — the plan covers the delivery fee</span></td><td>هذا الطلب رحلة من الخطة. اضغط <b class="ui en">Not a plan trip</b> لجعله طلباً عادياً وإدخال رسم من جديد.</td></tr>
+    <tr><td><span class="chip am en">All 8 trips of December are used</span></td><td>لا تُعرض رحلة من الخطة. هذا الطلب طلب عادي برسم التوصيل العادي.</td></tr>
+  </table>
+  <p>تغيير الزبون في النموذج يُلغي رحلة الخطة التي كانت تخصّ الزبون السابق.</p>
+</section>
+
+<!-- ───────────────────────── 7 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">7</span><h2>الإيقاف المؤقت، الاستئناف، الأرشفة</h2></div>
+  <table class="plain">
+    <tr><th>الإجراء</th><th>من</th><th>الأثر</th></tr>
+    <tr><td>إيقاف مؤقت <span class="en">Pause</span></td><td>الجميع</td><td>الزبون مسافر أو توقّف لفترة. لا توصيلات مستحقّة ولا احتساب طوال فترة الإيقاف. <span class="chip am en">Paused</span></td></tr>
+    <tr><td>استئناف <span class="en">Resume</span></td><td>الجميع</td><td>العودة إلى الوضع الطبيعي اعتباراً من اليوم. <span class="chip ok en">Active</span></td></tr>
+    <tr><td>أرشفة <span class="en">Archive</span></td><td><span class="en">Admin</span>، <span class="en">Super Admin</span></td><td>تُنهي الخطة نهائياً وتنتقل إلى <b class="ui en">Ended &amp; archived</b>. تبقى طلباتها واحتساباتها محفوظة. ويمكن استعادتها.</td></tr>
+  </table>
+  <p>وتظهر الخطة أيضاً <span class="chip bl en">Not started</span> قبل تاريخ بدئها، و<span class="chip gr en">Ended</span> بعد تاريخ انتهائها.</p>
+</section>
+
+<!-- ───────────────────────── 8 ───────────────────────── -->
+<section class="s new">
+  <div class="part"><span class="tag">8</span><h2>الاحتسابات والدفعات <span style="font-weight:400;font-size:11pt;color:var(--muted)">— <span class="en">Admin</span>، <span class="en">Super Admin</span>، <span class="en">Senior Call Center</span></span></h2></div>
+  <p>يُحتسب ثمن الخطة <b>مرّة واحدة لكلّ فترة</b> — مرّة في الأسبوع للخطة الأسبوعية، ومرّة في الشهر للخطة الشهرية. المبلغ هو ثمن الخطة لحظة تسجيل الاحتساب؛ ينسخه النظام من الخطة، ولا يكتبه أحد.</p>
+
+  <h3>كيف يُسجَّل الاحتساب</h3>
+  <ul class="do">
+    <li><span class="n">1</span><span><b>تلقائياً</b>، عند إنشاء طلبات من الخطة لفترة لم يُحتسب ثمنها بعد.</span></li>
+    <li><span class="n">2</span><span><b>من صفحة <span class="en">Plans Monitor</span></b> — زرّ <b class="ui en">Post charges</b> يسجّل احتساب كلّ فترة معروضة بدأت ولا احتساب لها بعد (مفيد لزبائن رصيد الرحلات الذين لم يتّصلوا بعد)، أو <b class="ui en">Post charge</b> لخطة واحدة.</span></li>
+  </ul>
+  <p>لا يُسجَّل الاحتساب إذا لم يكن للخطة ثمن، أو كانت موقوفة، أو لا تعمل في تلك الفترة — وتعرض صفحة المراقبة السبب.</p>
+
+  <h3>قبض المبلغ</h3>
+  <table class="plain">
+    <tr><th>الخطة تُحتسب على</th><th>أين يذهب الاحتساب</th><th>كيف يُقبض</th></tr>
+    <tr><td>حساب آجل</td><td>كشف حساب الزبون في <b class="ui en">Credit Accounts Settlements</b>، كسطر «<span class="en">Delivery plan - December 2026</span>» بجانب طلباته.</td><td>مع باقي الحساب، عبر <b class="ui en">Collect Payment</b> — تماماً كما هو اليوم.</td></tr>
+    <tr><td>حساب نقدي</td><td>صفحة <b class="ui en">Plans Monitor</b>، بحالة <span class="chip am en">Cash — pending</span>.</td><td>عندما يدفع الزبون، افتح الخطة في صفحة المراقبة ← <b class="ui en">Mark paid</b>، واختر طريقة الدفع وأضف مرجعاً إن وُجد.</td></tr>
+  </table>
+
+  <h3>تصحيح احتساب</h3>
+  <p>الاحتساب المسجَّل لا يُعدَّل ولا يُحذف أبداً. إذا كان خاطئاً، ألغِه بزرّ <b class="ui en">Void</b> مع ذكر السبب: يبقى محفوظاً في السجلّ، ويخرج من كلّ المجاميع، ويمكن احتساب الفترة من جديد. أمّا <b class="ui en">Mark unpaid</b> فيتراجع عن دفعة سُجّلت خطأً.</p>
+
+  <div class="box warn">
+    <h4>دفعات الخطط النقدية والصندوق</h4>
+    <p>دفعة الخطة النقدية الموسومة كمدفوعة في صفحة <span class="en">Plans Monitor</span> <b>لا تُضاف تلقائياً إلى <span class="en">Cashier Box</span> ولا إلى <span class="en">Daily Collection</span></b>. سلّم المبلغ وسجّله بالطريقة التي يعتمدها مكتبك للنقد المقبوض خارج الطلبات، إلى أن يتمّ ربط ذلك.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── 9 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">9</span><h2>صفحة مراقبة الخطط <span class="en" style="font-weight:400;font-size:11pt;color:var(--muted)">Plans Monitor</span></h2></div>
+  <p>كلّ زبائن الخطط لأسبوع أو لشهر، مع ما كان مخطّطاً، وما أُنجز، وما احتُسب. متاحة لـ <span class="en">Admin</span> و<span class="en">Super Admin</span> و<span class="en">Senior Call Center</span>.</p>
+  <ul class="do">
+    <li><span class="n">1</span><span><b class="ui en">Week</b> / <b class="ui en">Month</b>، والأسهم للتنقّل إلى الخلف والأمام، و<b class="ui en">Today</b> للعودة إلى الفترة الحالية.</span></li>
+    <li><span class="n">2</span><span>التصفية: نوع الخطة، وحالة الدفع (نقدي معلّق، نقدي مدفوع، على حساب آجل، غير محتسب بعد، متأخّر).</span></li>
+    <li><span class="n">3</span><span>المجاميع في الأعلى، <b>بطاقة لكلّ عملة</b>: المحتسب، النقدي المدفوع، النقدي المعلّق، على الحسابات الآجلة.</span></li>
+    <li><span class="n">4</span><span>اضغط على سطر لفتح فتراته: تسجيل احتساب، وسم كمدفوع، إلغاء.</span></li>
+    <li><span class="n">5</span><span>زرّ <b class="ui en">PDF</b> يطبع ما هو معروض تماماً، مع التصفية، على ترويسة التقارير.</span></li>
+  </ul>
+  <table class="plain">
+    <tr><th>العمود</th><th>المعنى</th></tr>
+    <tr><td class="en">Planned</td><td>الرصيد، أو عدد التواريخ المجدولة في الفترة.</td></tr>
+    <tr><td class="en">Done / Open</td><td>طلبات الخطة المسلّمة والمقفلة / التي لا تزال مفتوحة. الطلبات الملغاة والفاشلة لا تُحسب.</td></tr>
+    <tr><td class="en">Left</td><td>المخطّط ناقص المستعمل؛ «<span class="en">+N over</span>» إذا أُنشئ عدد طلبات أكبر من المخطّط.</td></tr>
+    <tr><td class="en">Charged · Cash paid · Cash pending · On account</td><td>لكلّ عملة على حدة. الاحتسابات الآجلة «على الحساب»: تُسوّى مع كشف حساب الزبون، لا واحداً بواحد.</td></tr>
+  </table>
+  <p><b>الإشارات:</b> <span class="chip rd en">overdue</span> احتساب نقدي غير مدفوع بعد انتهاء فترته ·
+     <span class="chip am en">not charged</span> فترة بدأت بلا احتساب ·
+     <span class="chip am en">no price</span> على المسؤول تسعير الخطة ·
+     <span class="chip bl en">used up</span> استُعملت كلّ رحلات الرصيد ·
+     <span class="chip gr en">ends …</span> تنتهي الخطة خلال 14 يوماً.</p>
+  <p>فترات كلّ خطة خاصّة بها: في عرض الشهر، تُظهر الخطة الأسبوعية الأسابيع التي <b>تبدأ</b> في ذلك الشهر؛ وفي عرض الأسبوع، تُظهر الخطة الشهرية شهرها كاملاً.</p>
+</section>
+
+<!-- ───────────────────────── 10 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">10</span><h2>أسئلة وأجوبة</h2></div>
+  <div class="qa"><b>أُلغي توصيل من الخطة. هل يمكنني إنشاؤه مجدّداً للتاريخ نفسه؟</b>
+    ليس من الخطة — فلذلك التاريخ طلبه. نفّذ التوصيل كطلب عادي، أو كرحلة جديدة إذا كانت الخطة رصيد رحلات.</div>
+  <div class="qa"><b>يريد الزبون توصيلاً إضافياً في خطة جدول ثابت.</b>
+    التوصيل الإضافي خارج الجدول طلب عادي برسم التوصيل العادي، ما لم يوافق المسؤول على غير ذلك.</div>
+  <div class="qa"><b>هل تنتقل الرحلات غير المستعملة إلى الشهر التالي؟</b>
+    لا. كلّ أسبوع أو شهر يبدأ بالرصيد كاملاً.</div>
+  <div class="qa"><b>تغيّر سعر منتج. هل تتبعه طلبات الخطة؟</b>
+    نعم. الأصناف تُسعَّر من لائحة المنتجات في يوم إنشاء كلّ طلب. أمّا الطلبات المُنشأة سابقاً فتحتفظ بأسعارها.</div>
+  <div class="qa"><b>تغيّر ثمن الخطة. ماذا يحدث للاحتسابات؟</b>
+    الاحتسابات المسجَّلة سابقاً تحتفظ بمبالغها. والفترات التي تُحتسب بعد التغيير تأخذ الثمن الجديد.</div>
+  <div class="qa"><b>لماذا لا تعرض شاشتي الأسعار ولا صفحة <span class="en">Plans Monitor</span>؟</b>
+    مبالغ الخطط تظهر لـ <span class="en">Admin</span> و<span class="en">Super Admin</span> و<span class="en">Senior Call Center</span>. مستخدمو <span class="en">Call Center</span> يشغّلون الخطط دون رؤية مبالغها.</div>
+  <div class="qa"><b>هل يمكن أن يكون للزبون أكثر من خطة؟</b>
+    نعم — مثلاً خطة مياه أسبوعية وخطة غاز شهرية. كلّ منهما تُحسب وتُحتسب على حدة.</div>
+  <div class="qa"><b>الزبون مسافر لأسبوعين.</b>
+    أوقف الخطة مؤقتاً، واستأنفها عند عودته. لا شيء مستحقّ ولا احتساب طوال فترة الإيقاف.</div>
+  <div class="qa"><b>أين أرى ما يتوجّب على زبون آجل عن خطته؟</b>
+    في صفحة <b class="ui en">Credit Accounts Settlements</b>: احتسابات الخطة أسطر في كشف الحساب، ومحسوبة ضمن الرصيد.</div>
+
+  <div class="endnote"><span class="en">iDeliver III v3.00.022</span> · دليل مستخدم خطط التوصيل · كانون الأول 2026 · صُمّم وطُوّر بواسطة <span class="en">_NXCORE</span></div>
+</section>
+
+</body>
+</html>

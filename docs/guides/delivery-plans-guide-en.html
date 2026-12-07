@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iDeliver III — Delivery Plans · User Guide</title>
+<link rel="stylesheet" href="delivery-plans-guide.css">
+</head>
+<body>
+
+<!-- ───────────────────────── cover ───────────────────────── -->
+<section class="cover">
+  <div class="band">
+    <img src="../../src/assets/Logo.png" alt="iDeliver">
+    <div class="vol">User Guide · New in v3.00.022</div>
+    <h1>Delivery Plans</h1>
+    <p class="lead">Serving customers on a fixed schedule, on dates they choose, or on a number of trips per week or month — how it works, who does what, and who sees what.</p>
+  </div>
+  <div class="body">
+    <div class="meta">
+      <div><span>Software version</span><b>iDeliver III v3.00.022</b></div>
+      <div><span>Date</span><b>December 2026</b></div>
+      <div><span>Written for</span><b>Every office user — Admin, Senior Call Center and Call Center</b></div>
+      <div><span>Where to start</span><b>Section 1 for everyone · Section 4 for administrators · Sections 5–6 for daily work</b></div>
+    </div>
+    <div class="box info">
+      <h4>In one paragraph</h4>
+      <p>Some customers are not served order by order but on a <b>plan</b>: every Monday and Thursday, on dates they pick for the month,
+         or 8 trips a month. A delivery plan records that arrangement on the customer, makes the orders it calls for from a ready-made
+         template, counts the trips used and left, charges the plan once per week or month, and shows every plan customer — trips and
+         money — on one monitor page.</p>
+    </div>
+    <div class="box warn">
+      <h4>About the examples</h4>
+      <p>Names, addresses and amounts in this guide are made up for illustration. The prices that apply to your customers are the ones your administrator sets.</p>
+    </div>
+  </div>
+  <div class="made"><span>Designed &amp; Engineered by _NXCORE · Building the Next Core of Intelligent Software</span><img src="../../src/assets/nxcore-logo.png" alt="_NXCORE"></div>
+</section>
+
+<!-- ───────────────────────── 1 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">1</span><h2>What delivery plans are for</h2></div>
+  <p>A plan belongs to one customer and bills to one of that customer’s account numbers. There are three kinds:</p>
+  <div class="tiles">
+    <div class="tile">
+      <h4>Fixed schedule</h4>
+      <p>The same days every week (for example Monday and Thursday), or the same days every month (the 1st and the 15th).</p>
+      <p class="eg">A shop that receives water every Monday and Thursday.</p>
+    </div>
+    <div class="tile">
+      <h4>Chosen dates</h4>
+      <p>The customer tells you the dates they want, month by month, and you add them to the plan.</p>
+      <p class="eg">An office that wants deliveries on 3, 10 and 22 December.</p>
+    </div>
+    <div class="tile">
+      <h4>Trip allowance</h4>
+      <p>A number of trips per week or per month, used whenever the customer calls.</p>
+      <p class="eg">A household that buys 8 trips a month and calls when it needs one.</p>
+    </div>
+  </div>
+  <p>Each plan is <b>weekly</b> or <b>monthly</b>. That is the period its trips are counted in and its price is charged for.</p>
+
+  <h3>The rules at a glance</h3>
+  <div class="box ok">
+    <ul>
+      <li><b>The plan price covers the delivery.</b> An order made from a plan carries <b>no delivery fee</b>. Goods on it (water, gas, items, shop invoices, packages) are charged exactly as on any order.</li>
+      <li><b>Calendar periods.</b> A week runs Monday to Sunday; a month from the 1st to its last day — the same weeks and months as every report in iDeliver.</li>
+      <li><b>One charge per period.</b> The plan’s price is charged once for each week or month the plan is used, not order by order.</li>
+      <li><b>Over the allowance is an ordinary order.</b> When a trip-allowance customer has used all their trips, the next trip is a normal order at the normal delivery fee.</li>
+      <li><b>Cancelled and failed orders do not use a trip.</b> Open orders count as used; delivered orders count as done.</li>
+      <li><b>Unused trips do not carry over.</b> Each new week or month starts full.</li>
+      <li><b>A paused plan is not charged</b> and makes no orders until it is resumed.</li>
+      <li><b>Currencies are never mixed.</b> Every amount stays in its own currency (USD, LBP, EUR); nothing is converted or added across currencies.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────────────────────── 2 ───────────────────────── -->
+<section class="s new">
+  <div class="part"><span class="tag">2</span><h2>Who can do what — and who sees what</h2></div>
+  <p>Setting a plan up and pricing it is administration. Running plans day to day — making their orders, pausing and resuming — is everyday office work, open to everyone.</p>
+  <table class="who">
+    <thead>
+      <tr><th>What</th><th class="c">Super Admin</th><th class="c">Admin</th><th class="c">Senior Call Center</th><th class="c">Call Center</th></tr>
+    </thead>
+    <tbody>
+      <tr class="grp"><td colspan="5">Plans</td></tr>
+      <tr><td>Open <b class="ui">Delivery Plans</b>, see every plan, its schedule and trips used / left</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>See a customer’s plans on the <b class="ui">Plans</b> tab of their profile</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Create a plan, edit its schedule and order template, archive or restore it</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n0">—</td><td class="c n0">—</td></tr>
+      <tr><td>Pause and resume a plan</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr class="grp"><td colspan="5">Orders</td></tr>
+      <tr><td>Make a plan’s orders (<b class="ui">Due today</b>, <b class="ui">Make orders</b>)</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Book an order as a plan trip on the order form (<b class="ui">Use a plan trip</b>)</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr class="grp"><td colspan="5">Money</td></tr>
+      <tr><td>Set or change a plan’s price</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n0">—</td><td class="c n0">—</td></tr>
+      <tr><td>See a plan’s price and its charges</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n0">—</td></tr>
+      <tr><td>Open the <b class="ui">Plans Monitor</b> and print its PDF</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n0">—</td></tr>
+      <tr><td>Post charges, mark a cash charge paid or unpaid, void a charge</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n0">—</td></tr>
+      <tr><td>Collect a credit customer’s payment on <b class="ui">Credit Accounts Settlements</b></td><td colspan="4" class="c">As today — plan charges simply appear on the statement</td></tr>
+    </tbody>
+  </table>
+  <div class="box info">
+    <h4>Good to know</h4>
+    <ul>
+      <li>A <span class="en">Call Center</span> user sees that a plan has a price (“The price is set”) but not the amount.</li>
+      <li>The price can only be changed by an administrator — the system itself refuses it from anyone else, not only the screen.</li>
+      <li>The <b class="ui">Plans Monitor</b> is not in the <span class="en">Call Center</span> menu, and its address does not open for that rank either.</li>
+      <li>Hidden test accounts never appear in plan lists, totals or PDFs.</li>
+    </ul>
+  </div>
+
+  <h3>Where to find it</h3>
+  <div class="doors">
+    <div class="door"><b>Delivery Plans</b><span>Menu → Orders &amp; Delivery. Every plan, and today’s deliveries still to be made.</span></div>
+    <div class="door"><b>Plans tab</b><span>On the customer’s profile (Customers → open a customer). That customer’s plans only.</span></div>
+    <div class="door"><b>Order form</b><span>Delivery &amp; Totals section: the trip counter of a trip-allowance customer.</span></div>
+    <div class="door"><b>Plans Monitor</b><span>Menu → Orders &amp; Delivery (Admin and Senior Call Center). Trips and money.</span></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 3 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">3</span><h2>The plan’s order template</h2></div>
+  <p>Every plan carries a <b>template</b> of the order it makes, so a plan delivery is a copy and nobody re-types it. The template holds:</p>
+  <table class="plain">
+    <tr><th>Field</th><th>What it is for</th></tr>
+    <tr><td>Recipient name and mobile</td><td>Filled from the customer when the plan is created; change them if someone else receives.</td></tr>
+    <tr><td>Delivery address</td><td>Pick one of the customer’s saved addresses (the map position comes with it), or type one.</td></tr>
+    <tr><td>Zone</td><td>The delivery zone, as on any order.</td></tr>
+    <tr><td>Usual driver</td><td>Optional. Leave it empty to assign the driver later, as usual.</td></tr>
+    <tr><td>Time window</td><td>From / To — the delivery time the customer expects.</td></tr>
+    <tr><td>Instructions</td><td>Copied onto every order (gate code, floor, “call before arriving”…).</td></tr>
+    <tr><td>Items</td><td>Products and quantities, e.g. 2 × Water 20 L. <b>No prices are stored</b>: each order is priced from the product list on the day it is made, so a price change reaches plan orders automatically.</td></tr>
+  </table>
+  <div class="box warn">
+    <h4>An item that is no longer sold</h4>
+    <p>If a product in the template has been switched off, the <b class="ui">Make orders</b> window says so and leaves it out of the order — it never adds it silently. Ask an administrator to update the template.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── 4 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">4</span><h2>Setting up a plan <span style="font-weight:400;font-size:11pt;color:var(--muted)">— Admin &amp; Super Admin</span></h2></div>
+
+  <div class="step">
+    <h3><span class="no">1</span>Open the new-plan form</h3>
+    <ul class="do">
+      <li><span class="n">1</span><span>Either <b class="ui">Delivery Plans</b> → <b class="ui">New plan</b> and choose the customer,</span></li>
+      <li><span class="n">2</span><span>or open the customer’s profile → <b class="ui">Plans</b> tab → <b class="ui">New plan</b> (the customer is already chosen).</span></li>
+    </ul>
+  </div>
+  <div class="step">
+    <h3><span class="no">2</span>Choose the account it bills to</h3>
+    <p>The customer’s main account is chosen for you; pick another of their accounts if needed. The form tells you what follows:</p>
+    <ul class="do">
+      <li><span class="dot">•</span><span><b>Credit account</b> — each period’s charge goes on the customer’s statement and is collected on <b class="ui">Credit Accounts Settlements</b>, with the rest of their account.</span></li>
+      <li><span class="dot">•</span><span><b>Cash account</b> — each period’s charge is collected from the customer and marked paid on the <b class="ui">Plans Monitor</b>.</span></li>
+    </ul>
+  </div>
+  <div class="step">
+    <h3><span class="no">3</span>Name, start and end</h3>
+    <p>A name is optional (“Weekly water”). <b>Starts on</b> is required; <b>Ends on</b> is optional — leave it empty for a plan with no end date.</p>
+  </div>
+  <div class="step">
+    <h3><span class="no">4</span>Choose the kind and the period, then the schedule</h3>
+    <ul class="do">
+      <li><span class="dot">•</span><span><b class="ui">Fixed schedule</b> + <b class="ui">Weekly</b> — tick the weekdays (Mon … Sun).</span></li>
+      <li><span class="dot">•</span><span><b class="ui">Fixed schedule</b> + <b class="ui">Monthly</b> — tick the days of the month (1 … 31). A day a month does not have, such as the 31st in April, falls on that month’s last day.</span></li>
+      <li><span class="dot">•</span><span><b class="ui">Chosen dates</b> — add each date. Dates can be added later, month by month, as the customer gives them.</span></li>
+      <li><span class="dot">•</span><span><b class="ui">Trip allowance</b> — enter the number of trips per week or per month.</span></li>
+    </ul>
+  </div>
+  <div class="step">
+    <h3><span class="no">5</span>Fill in the order template</h3>
+    <p>Recipient, address, zone, driver, time window, instructions and items — see Section 3. The recipient’s name, mobile and address are required.</p>
+  </div>
+  <div class="step">
+    <h3><span class="no">6</span>Set the price</h3>
+    <p>In <b>Plan price</b>, enter the price per week or per month and its currency. Leave it empty until it is agreed with the customer — a plan
+       with no price works for making orders, but <b>cannot be charged</b> (an empty price is never treated as free). A price of 0 is a deliberately free plan.</p>
+  </div>
+  <div class="step">
+    <h3><span class="no">7</span>Save</h3>
+    <p><b class="ui">Create plan</b>. The plan appears on <b class="ui">Delivery Plans</b> and on the customer’s <b class="ui">Plans</b> tab, and its deliveries start showing in <b class="ui">Due today</b> from its start date.</p>
+  </div>
+  <div class="box info">
+    <h4>Changing a plan later</h4>
+    <p>Edit it with the pencil button. A <b>new price</b> applies to periods charged from then on; a charge already posted keeps the amount it was posted with.
+       Orders already made are not changed by editing the template.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── 5 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">5</span><h2>Daily work — making a plan’s orders</h2></div>
+
+  <h3>Due today</h3>
+  <p>The top of <b class="ui">Delivery Plans</b> lists the scheduled plan deliveries of today that have <b>no order yet</b>. Press <b class="ui">Make order</b> beside a customer. Once the order exists, the line disappears — so an empty list means nothing has been forgotten.</p>
+
+  <h3>Fixed-schedule and chosen-date plans</h3>
+  <div class="step">
+    <h3><span class="no">1</span>Open the Make orders window</h3>
+    <p>From <b class="ui">Due today</b>, or the <b class="ui">Make orders</b> button (box with a plus) on the plan’s row.</p>
+  </div>
+  <div class="step">
+    <h3><span class="no">2</span>Choose the period and check the dates</h3>
+    <p>Pick <b class="ui">This week</b>, <b class="ui">Next week</b>, <b class="ui">This month</b> or <b class="ui">Next month</b>. Every scheduled date is listed:</p>
+    <ul class="do">
+      <li><span class="dot">•</span><span><b>Will be made</b> — ticked for you, from today onward.</span></li>
+      <li><span class="dot">•</span><span><b>In the past</b> — not ticked; tick it if that delivery still has to be made.</span></li>
+      <li><span class="dot">•</span><span><b>Order #… already made</b> — greyed out. A date can never get a second order, even if two people press the button at the same moment.</span></li>
+    </ul>
+  </div>
+  <div class="step">
+    <h3><span class="no">3</span>Make the orders</h3>
+    <p><b class="ui">Make N orders</b>. The window lists the order numbers made, and anything that could not be made with the reason.
+       Each order is a normal order — scheduled, awaiting pickup, unpaid — with <b>no delivery fee</b>, and appears on the Orders page like any other.
+       From here it is handled as usual: assign the driver, deliver, collect, close.</p>
+  </div>
+
+  <h3>Trip-allowance plans</h3>
+  <p>The same window shows the delivery date and the counter — for example <i>“December 2026: 3 of 8 trips used · 5 left”</i>.
+     <b class="ui">Make the order (uses 1 trip)</b> creates one order for that date. When no trips are left, the button is not offered and the window explains that this trip is an ordinary order at the normal delivery fee, to be taken from the Orders page.</p>
+
+  <div class="box ok">
+    <h4>The charge follows the plan being used</h4>
+    <p>When orders are made for a period that has not been charged yet, the plan’s charge for that period is posted at the same time (if the plan has a price and is not paused). The window tells you: <i>“Charge posted for December 2026.”</i></p>
+  </div>
+</section>
+
+<!-- ───────────────────────── 6 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">6</span><h2>Plan trips on the order form</h2></div>
+  <p>A trip-allowance customer usually just calls. Take the order on the Orders page as normal; when you choose a customer who has an active trip allowance, the <b>Delivery &amp; Totals</b> section shows the counter for the period of the order’s date:</p>
+  <table class="plain">
+    <tr><th>You see</th><th>What it means / what to do</th></tr>
+    <tr><td><span class="chip bl">Trip plan: 3 of 8 trips used · 5 left</span></td><td>Press <b class="ui">Use a plan trip (no delivery fee)</b>. The delivery fee becomes 0 and is locked: the plan covers it. Goods are still charged.</td></tr>
+    <tr><td><span class="chip ok">Plan delivery — the plan covers the delivery fee</span></td><td>This order is a plan trip. Press <b class="ui">Not a plan trip</b> to make it an ordinary order and enter a fee again.</td></tr>
+    <tr><td><span class="chip am">All 8 trips of December are used</span></td><td>No plan trip is offered. This order is an ordinary order at the normal delivery fee.</td></tr>
+  </table>
+  <p>Changing the customer on the form clears a plan trip that belonged to the previous customer.</p>
+</section>
+
+<!-- ───────────────────────── 7 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">7</span><h2>Pause, resume, archive</h2></div>
+  <table class="plain">
+    <tr><th>Action</th><th>Who</th><th>Effect</th></tr>
+    <tr><td>Pause</td><td>Everyone</td><td>The customer is away or has stopped for a while. No deliveries are due and no charge is posted while paused. <span class="chip am">Paused</span></td></tr>
+    <tr><td>Resume</td><td>Everyone</td><td>Back to normal from today. <span class="chip ok">Active</span></td></tr>
+    <tr><td>Archive</td><td>Admin, Super Admin</td><td>Ends the plan for good; it moves to <b class="ui">Ended &amp; archived</b>. Its orders and charges stay on record. It can be restored.</td></tr>
+  </table>
+  <p>A plan also shows <span class="chip bl">Not started</span> before its start date and <span class="chip gr">Ended</span> after its end date.</p>
+</section>
+
+<!-- ───────────────────────── 8 ───────────────────────── -->
+<section class="s new">
+  <div class="part"><span class="tag">8</span><h2>Charges and payments <span style="font-weight:400;font-size:11pt;color:var(--muted)">— Admin, Super Admin, Senior Call Center</span></h2></div>
+  <p>A plan is charged <b>once per period</b> — once a week for a weekly plan, once a month for a monthly plan. The amount is the plan’s price at the moment the charge is posted; the system copies it from the plan, and nobody types it.</p>
+
+  <h3>How a charge is posted</h3>
+  <ul class="do">
+    <li><span class="n">1</span><span><b>Automatically</b>, when orders are made from the plan for a period not yet charged.</span></li>
+    <li><span class="n">2</span><span><b>From the Plans Monitor</b> — <b class="ui">Post charges</b> posts every period shown that has started and has no charge yet (useful for trip-allowance customers who have not called yet), or <b class="ui">Post charge</b> on one plan.</span></li>
+  </ul>
+  <p>A charge is not posted when the plan has no price, is paused, or does not run in that period — the monitor shows the reason.</p>
+
+  <h3>Collecting it</h3>
+  <table class="plain">
+    <tr><th>Plan bills to</th><th>Where the charge goes</th><th>How it is collected</th></tr>
+    <tr><td>Credit account</td><td>The customer’s statement on <b class="ui">Credit Accounts Settlements</b>, as a line “Delivery plan — December 2026”, beside their orders.</td><td>With the rest of the account, through <b class="ui">Collect Payment</b> — exactly as today.</td></tr>
+    <tr><td>Cash account</td><td>The <b class="ui">Plans Monitor</b>, as <span class="chip am">Cash — pending</span>.</td><td>When the customer pays, open the plan on the monitor → <b class="ui">Mark paid</b>, choose the method and add a reference if any.</td></tr>
+  </table>
+
+  <h3>Correcting a charge</h3>
+  <p>A posted charge is never edited or deleted. If it is wrong, <b class="ui">Void</b> it with a reason: it stays on record, leaves every total, and the period can be charged again. <b class="ui">Mark unpaid</b> undoes a payment recorded by mistake.</p>
+
+  <div class="box warn">
+    <h4>Cash plan payments and the Cashier Box</h4>
+    <p>A cash plan payment marked paid on the Plans Monitor is <b>not added to the Cashier Box or Daily Collection automatically</b>. Hand the money in and record it the way your office handles cash received outside an order, until this is connected.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── 9 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">9</span><h2>The Plans Monitor <span style="font-weight:400;font-size:11pt;color:var(--muted)">— Admin, Super Admin, Senior Call Center</span></h2></div>
+  <p>Every plan customer for one week or one month, with what was planned, what was done and what was charged.</p>
+  <ul class="do">
+    <li><span class="n">1</span><span><b class="ui">Week</b> / <b class="ui">Month</b>, the arrows to step back and forward, <b class="ui">Today</b> to return to the current period.</span></li>
+    <li><span class="n">2</span><span>Filters: kind of plan, and payment state (cash pending, cash paid, on credit account, not charged yet, overdue).</span></li>
+    <li><span class="n">3</span><span>Totals at the top, <b>one card per currency</b>: charged, cash paid, cash pending, on credit accounts.</span></li>
+    <li><span class="n">4</span><span>Click a row to open its periods: post a charge, mark paid, void.</span></li>
+    <li><span class="n">5</span><span><b class="ui">PDF</b> prints exactly what is shown, filters included, on the report letterhead.</span></li>
+  </ul>
+  <table class="plain">
+    <tr><th>Column</th><th>Meaning</th></tr>
+    <tr><td>Planned</td><td>The allowance, or the number of scheduled dates in the period.</td></tr>
+    <tr><td>Done / Open</td><td>Plan orders delivered and closed / still open. Cancelled and failed orders are not counted.</td></tr>
+    <tr><td>Left</td><td>Planned minus used; “+N over” when more orders were made than planned.</td></tr>
+    <tr><td>Charged · Cash paid · Cash pending · On account</td><td>Per currency. Credit charges are “on account”: they are settled with the customer’s statement, not one by one.</td></tr>
+  </table>
+  <p><b>Flags:</b> <span class="chip rd">overdue</span> a cash charge unpaid after its period ended ·
+     <span class="chip am">not charged</span> a started period with no charge ·
+     <span class="chip am">no price</span> an administrator still has to price the plan ·
+     <span class="chip bl">used up</span> all trips of the allowance used ·
+     <span class="chip gr">ends …</span> the plan ends within 14 days.</p>
+  <p>A plan’s periods are its own: in a month view, a weekly plan shows the weeks that <b>start</b> in that month; in a week view, a monthly plan shows its whole month.</p>
+</section>
+
+<!-- ───────────────────────── 10 ───────────────────────── -->
+<section class="s">
+  <div class="part"><span class="tag">10</span><h2>Questions &amp; answers</h2></div>
+  <div class="qa"><b>A plan delivery was cancelled. Can I make it again for the same date?</b>
+    Not from the plan — that date already has its order. Make the delivery as an ordinary order, or, on a trip-allowance plan, as a new plan trip.</div>
+  <div class="qa"><b>The customer wants an extra delivery on a fixed-schedule plan.</b>
+    An extra delivery outside the schedule is an ordinary order with the normal fee, unless an administrator agrees otherwise.</div>
+  <div class="qa"><b>Do unused trips move to next month?</b>
+    No. Each week or month starts with the full allowance.</div>
+  <div class="qa"><b>The product price changed. Do plan orders follow?</b>
+    Yes. Items are priced from the product list on the day each order is made. Orders already made keep their prices.</div>
+  <div class="qa"><b>The plan price changed. What happens to charges?</b>
+    Charges already posted keep their amount. Periods charged after the change use the new price.</div>
+  <div class="qa"><b>Why does my screen not show prices or the Plans Monitor?</b>
+    Plan money is shown to Admin, Super Admin and Senior Call Center. Call Center users run plans without seeing their amounts.</div>
+  <div class="qa"><b>Can a customer have more than one plan?</b>
+    Yes — for example a weekly water plan and a monthly gas plan. Each is counted and charged separately.</div>
+  <div class="qa"><b>The customer is travelling for two weeks.</b>
+    Pause the plan, and resume it when they are back. Nothing is due and nothing is charged while it is paused.</div>
+  <div class="qa"><b>Where do I see what a credit customer owes for their plan?</b>
+    On <b class="ui">Credit Accounts Settlements</b>: the plan charges are lines on the statement, included in the balance.</div>
+
+  <div class="endnote">iDeliver III v3.00.022 · Delivery Plans user guide · December 2026 · Designed &amp; Engineered by _NXCORE</div>
+</section>
+
+</body>
+</html>
