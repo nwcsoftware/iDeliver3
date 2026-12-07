@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iDeliver III — Proposal: AI ordering on WhatsApp</title>
+<style>
+  :root{ --brand:#4f46e5; --deep:#1e1b4b; --soft:#eef2ff; --ink:#0f172a; --body:#334155; --muted:#64748b; --line:#e2e8f0;
+         --ok:#047857; --okSoft:#ecfdf5; --wa:#075e54; --waBg:#efe7dd; --waOut:#d9fdd3; }
+  @page{ size:A4; margin:12mm 14mm 13mm; }
+  html,body{ margin:0; }
+  body{ font-family:"Segoe UI", Calibri, Arial, sans-serif; color:var(--body); font-size:9.8pt; line-height:1.45;
+        -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .page{ break-after:page; }
+  .page.tight{ font-size:9.2pt; line-height:1.38; } .page.tight h3{ margin-top:0; }
+  .page.tight table.price th, .page.tight table.price td{ padding-top:1mm; padding-bottom:1mm; } .page:last-child{ break-after:auto; }
+  h2{ font-size:13.5pt; color:var(--ink); margin:0 0 2.5mm; }
+  h3{ font-size:10.5pt; color:var(--ink); margin:0 0 1.5mm; }
+  p{ margin:0 0 2mm; }
+  .hero{ background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4f46e5 100%); color:#fff; border-radius:10px; padding:8mm 9mm 7mm; margin-bottom:5mm; }
+  .hero .row{ display:flex; align-items:center; gap:5mm; }
+  .hero img{ width:14mm; height:14mm; background:#fff; border-radius:3.5mm; padding:1.4mm; }
+  .hero .k{ font-size:8pt; letter-spacing:3px; text-transform:uppercase; color:#c7d2fe; font-weight:700; }
+  .hero h1{ margin:1mm 0 0; font-size:23pt; line-height:1.1; }
+  .hero .lead{ margin:4mm 0 0; font-size:11.5pt; color:#e0e7ff; max-width:165mm; }
+  .meta{ display:flex; gap:8mm; font-size:8.2pt; color:var(--muted); margin:-1mm 0 4mm; }
+  .meta b{ color:var(--ink); font-weight:600; }
+  .two{ display:grid; grid-template-columns:1.05fr .95fr; gap:6mm; align-items:start; }
+  ul.tick{ list-style:none; margin:0 0 3mm; padding:0; } ul.tick li{ position:relative; padding-left:6mm; margin:0 0 1.6mm; }
+  ul.tick li::before{ content:"✓"; position:absolute; left:0; top:0; color:var(--ok); font-weight:800; }
+  ul.dot{ margin:0 0 3mm; padding-left:5mm; } ul.dot li{ margin:0 0 1.2mm; }
+  .card{ border:1px solid var(--line); border-radius:8px; padding:3.5mm 4mm; margin:0 0 4mm; break-inside:avoid; }
+  .card.soft{ background:var(--soft); border-color:#c7d2fe; }
+  .card.ok{ background:var(--okSoft); border-color:#a7f3d0; }
+  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; margin:0 0 4mm; }
+  .stat{ border-radius:8px; background:#f8fafc; border:1px solid var(--line); padding:3mm; text-align:center; }
+  .stat b{ display:block; font-size:15pt; color:var(--brand); line-height:1.1; }
+  .stat span{ font-size:8.2pt; color:var(--muted); }
+
+  /* the chat illustration */
+  .phone{ border-radius:14px; overflow:hidden; border:1px solid #cbd5e1; box-shadow:0 2px 10px rgba(15,23,42,.18); }
+  .phone .bar{ background:var(--wa); color:#fff; padding:2.6mm 3.5mm; font-weight:600; font-size:9.5pt; display:flex; align-items:center; gap:2.5mm; }
+  .phone .bar i{ width:7mm; height:7mm; border-radius:50%; background:#fff; display:inline-flex; align-items:center; justify-content:center; font-style:normal; color:var(--wa); font-weight:800; font-size:8pt; }
+  .phone .bar small{ display:block; font-weight:400; font-size:7.5pt; opacity:.85; }
+  .chat{ background:var(--waBg); padding:3mm; display:flex; flex-direction:column; gap:2mm; }
+  .msg{ max-width:82%; padding:1.8mm 2.6mm; border-radius:7px; font-size:8.6pt; line-height:1.38; box-shadow:0 1px 0 rgba(0,0,0,.08); }
+  .msg.in{ background:#fff; align-self:flex-start; }
+  .msg.out{ background:var(--waOut); align-self:flex-end; }
+  .msg .t{ display:block; text-align:right; font-size:6.8pt; color:#667781; margin-top:.6mm; }
+  .msg.ar{ direction:rtl; text-align:right; font-family:"Segoe UI", Tahoma, sans-serif; }
+  .sys{ align-self:center; background:#fff8c5; color:#5b4a00; font-size:7.6pt; border-radius:6px; padding:1.2mm 2.4mm; text-align:center; }
+  .cap{ font-size:7.8pt; color:var(--muted); text-align:center; margin-top:1.6mm; }
+
+  .flow{ display:grid; grid-template-columns:repeat(4,1fr); gap:3mm; margin:0 0 4.5mm; }
+  .flow .s{ border:1px solid var(--line); border-radius:8px; padding:3mm; position:relative; background:#fff; }
+  .flow .s .n{ width:6.5mm; height:6.5mm; border-radius:50%; background:var(--brand); color:#fff; font-weight:700; font-size:9pt; display:flex; align-items:center; justify-content:center; margin-bottom:1.5mm; }
+  .flow .s > b{ display:block; color:var(--ink); font-size:9.6pt; margin-bottom:.8mm; }
+  .flow .s span{ font-size:8.5pt; line-height:1.38; display:block; }
+
+  table.price{ width:100%; border-collapse:collapse; font-size:9pt; margin:0 0 3mm; }
+  table.price th, table.price td{ border-bottom:1px solid var(--line); padding:1.2mm 2.2mm; text-align:left; vertical-align:top; }
+  table.price th{ background:var(--soft); color:var(--ink); font-size:8.4pt; }
+  table.price td.r, table.price th.r{ text-align:right; white-space:nowrap; }
+  table.price td.code{ color:var(--muted); width:8mm; font-weight:600; }
+  table.price td small{ display:block; color:var(--muted); font-size:7.8pt; line-height:1.3; }
+  table.price tr.sum td{ border-bottom:none; font-weight:600; color:var(--ink); }
+  table.price tr.total td{ background:var(--deep); color:#fff; font-weight:700; font-size:10.5pt; border-bottom:none; }
+  table.price tr.total td small{ color:#c7d2fe; }
+  .tag{ display:inline-block; font-size:7.2pt; font-weight:700; border-radius:9px; padding:0 6px; background:#fffbeb; color:#b45309; border:1px solid #fde68a; margin-left:1.5mm; vertical-align:1px; }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; }
+  .plan{ border:2px solid var(--brand); border-radius:9px; padding:3.5mm 4mm; background:#fff; }
+  .plan .amt{ font-size:19pt; font-weight:800; color:var(--brand); line-height:1.1; }
+  .plan .amt small{ font-size:9.5pt; font-weight:600; color:var(--muted); }
+  .terms{ font-size:8.3pt; color:var(--muted); } .terms li{ margin:0 0 .8mm; }
+  .sign{ display:grid; grid-template-columns:1fr 1fr; gap:10mm; margin-top:6mm; font-size:8.5pt; color:var(--muted); }
+  .sign div{ border-top:1px solid #94a3b8; padding-top:1.5mm; }
+  .foot{ display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); margin-top:3mm; padding-top:2mm; font-size:7.8pt; color:var(--muted); }
+  .foot img{ height:6.5mm; }
+</style>
+</head>
+<body>
+
+<!-- ═════════════════════════ PAGE 1 — the idea ═════════════════════════ -->
+<section class="page">
+  <div class="hero">
+    <div class="row">
+      <img src="../../src/assets/Logo.png" alt="">
+      <div>
+        <div class="k">Proposal · new feature for iDeliver III</div>
+        <h1>Your customers order on WhatsApp.<br>iDeliver answers, day and night.</h1>
+      </div>
+    </div>
+    <p class="lead">An AI assistant on your business WhatsApp number that chats with customers in Arabic, English or Arabizi,
+       takes their order with your real products and prices, and puts it straight into iDeliver, ready for your team to confirm in one click.</p>
+  </div>
+  <div class="meta"><span>Reference <b>CR-20261207-0005</b></span><span>Date <b>7 December 2026</b></span><span>Prepared for <b>iDeliver III — Operations</b></span><span>Valid <b>30 days</b></span></div>
+
+  <div class="two">
+    <div>
+      <h2>Why now</h2>
+      <p>Most of your customers already message you on WhatsApp. Today every one of those messages is read, answered and
+         re-typed into an order by a person, and nobody answers after hours. Each message waits in a queue, and some get missed.</p>
+      <div class="stats">
+        <div class="stat"><b>24/7</b><span>orders taken, even at night and on holidays</span></div>
+        <div class="stat"><b>Seconds</b><span>to answer, instead of minutes in a queue</span></div>
+        <div class="stat"><b>0</b><span>re-typing: the order is already in iDeliver</span></div>
+      </div>
+
+      <h3>What your customers get</h3>
+      <ul class="tick">
+        <li>Order by simply writing, in the language they speak, including Lebanese Arabizi.</li>
+        <li>An instant answer with the price, the delivery fee and the delivery time.</li>
+        <li>"Same as last time?" Their saved addresses and usual items are recognised.</li>
+        <li>Ask anytime "where is my order?" and get a real answer from the system.</li>
+      </ul>
+      <h3>What your office gets</h3>
+      <ul class="tick">
+        <li>Orders arrive complete, with customer, address, items and account, and wait for <b>one-click confirmation</b>.</li>
+        <li>Call-centre time moves from typing orders to handling the exceptions.</li>
+        <li>A <b>WhatsApp Inbox</b> in iDeliver: every conversation, live, with the option to take over at any moment.</li>
+        <li>Works with your delivery plans: "this uses 1 of your 8 trips, no delivery fee".</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="bar"><i>iD</i><div>Your company<small>business account · replies instantly</small></div></div>
+        <div class="chat">
+          <div class="msg in">Marhaba, baddi 2 gallons mayy w 1 gas 3al beit please<span class="t">21:40</span></div>
+          <div class="msg out">Ahla Nadia! Here is your order:<br>• 2 × Water 20 L — USD 4.00<br>• 1 × Gas 10 kg — USD 14.00<br>
+            Delivery to <b>Achrafieh, Sursock St.</b> (your home).<br>Delivery fee USD 3.00 · <b>Total USD 21.00</b><br>
+            Tomorrow between 9 and 12? Reply <b>YES</b> to confirm.<span class="t">21:40</span></div>
+          <div class="msg in">Yes 👍<span class="t">21:41</span></div>
+          <div class="msg out">Thank you ✓ Order <b>#4821</b> is received. We will message you when the driver is on the way.<span class="t">21:41</span></div>
+          <div class="sys">Order #4821 is in iDeliver, waiting for one-click confirmation</div>
+          <div class="msg in ar">وين صار الطلب؟<span class="t">09:52</span></div>
+          <div class="msg out ar">السائق بالطريق، بيوصل خلال ٢٠ دقيقة تقريباً.<span class="t">09:52</span></div>
+        </div>
+      </div>
+      <p class="cap">Illustration. Names, prices and messages are examples.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════ PAGE 2 — how it works ═════════════════════════ -->
+<section class="page tight">
+  <h2>How it works</h2>
+  <div class="flow">
+    <div class="s"><div class="n">1</div><b>The customer writes</b><span>On your official WhatsApp Business number, any time, in Arabic, English or Arabizi, as text or as a list.</span></div>
+    <div class="s"><div class="n">2</div><b>The assistant answers</b><span>It recognises the customer by phone number and reads <b>your live product list, prices and their saved addresses</b> from iDeliver. It never invents a price.</span></div>
+    <div class="s"><div class="n">3</div><b>The customer confirms</b><span>The assistant repeats the full order and total and asks for a clear "yes". Only then does it create the order.</span></div>
+    <div class="s"><div class="n">4</div><b>Your team confirms</b><span>The order waits in iDeliver with a WhatsApp badge. One click and it goes to dispatch like any other order.</span></div>
+  </div>
+
+  <div class="two" style="grid-template-columns:1fr 1fr">
+    <div class="card soft">
+      <h3>You stay in control</h3>
+      <ul class="dot">
+        <li><b>Nothing reaches a driver unconfirmed.</b> In this first version every WhatsApp order waits for a person's click.</li>
+        <li><b>Hand-over to a human</b> whenever the assistant is unsure, the customer asks for a person, or the message is a complaint.</li>
+        <li><b>Take over any chat</b> from the WhatsApp Inbox and reply yourself; the assistant steps aside.</li>
+        <li><b>Your rules apply:</b> credit customers order on account, cash customers pay on delivery, exactly as on the order form.</li>
+      </ul>
+    </div>
+    <div class="card ok">
+      <h3>Your data stays yours</h3>
+      <ul class="dot">
+        <li>Conversations and orders are stored in <b>your own iDeliver database</b>, next to the customer's profile.</li>
+        <li>The assistant only sees what it needs for the chat in front of it: that customer, your products, their orders.</li>
+        <li>The AI service used (Claude, by Anthropic) <b>does not train on your conversations</b>.</li>
+        <li>Built on Meta's <b>official WhatsApp Business Platform</b>, not an unofficial tool that can get a number banned.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 style="margin-top:1mm">What is included</h2>
+  <table class="price">
+    <tr><th></th><th>Module</th><th>What it does</th></tr>
+    <tr><td class="code">A</td><td><b>WhatsApp connection</b></td><td>Your business number connected to Meta's official platform; secure message server; set-up and approval of the message templates. We guide you through Meta's business verification.</td></tr>
+    <tr><td class="code">B</td><td><b>AI ordering assistant</b></td><td>Chats in Arabic, English and Arabizi; recognises customers; reads live products, prices, addresses, delivery plans and order status; confirms before ordering; hands over to a person when needed.</td></tr>
+    <tr><td class="code">C</td><td><b>Orders from WhatsApp</b></td><td>Creates the order in iDeliver with the same rules as the order form (customer account, cash or credit, delivery fee, totals), marked "WhatsApp" and waiting for confirmation.</td></tr>
+    <tr><td class="code">D</td><td><b>WhatsApp Inbox</b></td><td>A new iDeliver page: all conversations live, take over and reply, confirm or correct the order the assistant prepared, and filters by status.</td></tr>
+    <tr><td class="code">E</td><td><b>Order status messages</b> <span class="tag">optional</span></td><td>Automatic WhatsApp messages to the customer: order confirmed, driver on the way, delivered.</td></tr>
+    <tr><td class="code">F</td><td><b>Testing, training and go-live</b></td><td>Testing with real phones and Lebanese dialect, a short training session for the call centre, and launch support.</td></tr>
+  </table>
+
+  <div class="card">
+    <h3>Timeline: about 3 to 5 weeks from acceptance</h3>
+    <p style="margin:0">Building and testing takes <b>about 3 weeks</b>. In parallel, Meta verifies your business and approves the number and templates.
+       This usually takes <b>1 to 3 weeks</b> and depends on Meta, so the launch date follows whichever finishes last.</p>
+  </div>
+</section>
+
+<!-- ═════════════════════════ PAGE 3 — investment ═════════════════════════ -->
+<section class="page tight">
+  <h2>Investment</h2>
+  <h3>1 · One-time development</h3>
+  <table class="price">
+    <tr><th></th><th>Module</th><th class="r">USD</th></tr>
+    <tr><td class="code">A</td><td>WhatsApp connection<small>Official platform, message server, templates, help with Meta verification</small></td><td class="r">450</td></tr>
+    <tr><td class="code">B</td><td>AI ordering assistant<small>Arabic, English and Arabizi; products, prices, addresses, plans, order status; hand-over to a person</small></td><td class="r">900</td></tr>
+    <tr><td class="code">C</td><td>Orders from WhatsApp<small>Order created with the order form's rules, waiting for one-click confirmation</small></td><td class="r">550</td></tr>
+    <tr><td class="code">D</td><td>WhatsApp Inbox page<small>Live conversations, take over, reply, confirm or correct orders</small></td><td class="r">600</td></tr>
+    <tr><td class="code">E</td><td>Order status messages <span class="tag">optional</span><small>Confirmed, on the way, delivered. Deduct USD 300 if not wanted</small></td><td class="r">300</td></tr>
+    <tr><td class="code">F</td><td>Testing, training and go-live</td><td class="r">250</td></tr>
+    <tr class="sum"><td></td><td>Total</td><td class="r">3,050</td></tr>
+    <tr class="sum"><td></td><td>Launch discount, 10% (accepted within 30 days)</td><td class="r">− 305</td></tr>
+    <tr class="total"><td></td><td>One-time total<small>50% on acceptance · 50% at go-live</small></td><td class="r">USD 2,745</td></tr>
+  </table>
+
+  <h3>2 · Monthly AI &amp; WhatsApp service, from go-live</h3>
+  <div class="grid3" style="margin-bottom:2mm; align-items:start">
+    <div class="plan"><div class="amt">USD 59 <small>/ month</small></div>
+      <p style="margin:1mm 0 0;font-size:8.6pt">or <b>USD 590 / year</b>, paid yearly: two months free.</p></div>
+    <div style="grid-column:span 2; font-size:9pt">
+      <b>Includes</b>
+      <ul class="tick" style="margin-top:1mm">
+        <li>AI usage for up to <b>1,000 customer conversations a month</b> (one customer's chat within 24 hours = one conversation).</li>
+        <li>Hosting and monitoring of the message server.</li>
+        <li>Updates when Meta or the AI provider change their systems, and tuning of the assistant to your product list.</li>
+      </ul>
+      Above 1,000 conversations in a month: <b>USD 5 per extra 100</b>, billed with the next month.
+    </div>
+  </div>
+
+  <h3>3 · Fees paid directly to third parties</h3>
+  <table class="price">
+    <tr><th>Item</th><th>Who charges it</th><th>Cost</th></tr>
+    <tr><td><b>WhatsApp messages</b></td><td>Meta, billed to your own Meta business account</td>
+        <td>Replies within 24 hours of the customer's last message are <b>free</b>. Messages sent after that window (e.g. a status update the next day) cost <b>per message, at Meta's published rate for Lebanon</b>.</td></tr>
+    <tr><td><b>Business phone number</b></td><td>Your mobile operator</td><td>A dedicated line for the WhatsApp Business account (one-time SIM plus its usual line fee). It cannot stay registered on the normal WhatsApp app.</td></tr>
+    <tr><td><b>Meta business verification</b></td><td>Meta</td><td>Free. Needs your commercial registration documents.</td></tr>
+  </table>
+
+  <div class="two" style="grid-template-columns:1fr 1fr; gap:5mm">
+    <div>
+      <h3>What we need from you</h3>
+      <ul class="dot">
+        <li>The phone number to use, and your company documents for Meta.</li>
+        <li>Whether new customers may order, or only existing ones.</li>
+        <li>Who confirms WhatsApp orders, and your working hours for hand-over.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Terms</h3>
+      <ul class="terms">
+        <li>Prices in US Dollars; third-party fees above not included. Valid 30 days.</li>
+        <li>Monthly service starts at go-live; cancel with 30 days' notice.</li>
+        <li>Defects fixed free for 30 days after go-live; new requirements quoted separately.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sign"><div>Accepted for iDeliver III — Operations · name, signature, date</div><div>For _NXCORE · name, signature, date</div></div>
+  <div class="foot"><span>iDeliver III · Proposal CR-20261207-0005 · AI ordering on WhatsApp · Designed &amp; Engineered by _NXCORE</span><img src="../../src/assets/nxcore-logo.png" alt=""></div>
+</section>
+
+</body>
+</html>
